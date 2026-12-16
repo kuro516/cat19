@@ -1,0 +1,2173 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>カードの広場</title>
+<meta name="description" content="ソリティア、フリーセル、ポーカー、大富豪など12種類のカードゲームが遊べます。チップを稼いで、カードの裏やテーブルを集めよう。1人用・ブラウザですぐ遊べます。">
+<link rel="canonical" href="https://kuro516.github.io/cat19/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="カードの広場">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:title" content="カードの広場">
+<meta property="og:description" content="ソリティア、フリーセル、ポーカー、大富豪など12種類のカードゲームが遊べます。チップを稼いで、カードの裏やテーブルを集めよう。1人用・ブラウザですぐ遊べます。">
+<meta property="og:url" content="https://kuro516.github.io/cat19/">
+<meta property="og:image" content="https://kuro516.github.io/cat19/ogp.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="カードの広場：トランプとチップのイラストと、遊びたいカードゲームを選んでチップを増やそう、という文">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="カードの広場">
+<meta name="twitter:description" content="ソリティア、フリーセル、ポーカー、大富豪など12種類のカードゲームが遊べます。チップを稼いで、カードの裏やテーブルを集めよう。1人用・ブラウザですぐ遊べます。">
+<meta name="twitter:image" content="https://kuro516.github.io/cat19/ogp.png">
+<meta name="theme-color" content="#14301f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314301f'/%3E%3Ctext x='32' y='47' font-size='42' text-anchor='middle' fill='%23e3a444'%3E%E2%99%A0%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+/* Layout: one column card table. A target panel on top, then seven hand blocks, each with its seven cards and a row of seven game slots. A fixed bottom bar holds the check button. */
+:root {
+  --bg: #e5ece7;
+  --panel: #f5f8f5;
+  --ink: #15211b;
+  --muted: #56655d;
+  --line: #c2d0c7;
+  --accent: #a45c12;
+  --on-accent: #ffffff;
+  --good: #1f7a4a;
+  --card: #fbfaf6;
+  --card-ink: #1c2420;
+  --card-red: #c0392f;
+  --card-edge: #b9c4bc;
+  --font-body: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Meiryo', sans-serif;
+  --font-display: 'Shippori Mincho B1', 'Hiragino Mincho ProN', 'Yu Mincho', serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d1f19; --panel: #142b23; --ink: #e8f0ea; --muted: #9db2a6; --line: #284338;
+    --accent: #e3a444; --on-accent: #1d1303; --good: #6fd09a; --card-edge: #6f8279;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d1f19; --panel: #142b23; --ink: #e8f0ea; --muted: #9db2a6; --line: #284338;
+  --accent: #e3a444; --on-accent: #1d1303; --good: #6fd09a; --card-edge: #6f8279;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.6; }
+button { font: inherit; color: inherit; }
+.wrap {
+  max-width: 720px; margin: 0 auto; padding-block: 20px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 16px;
+}
+.wrap.playing { padding-bottom: 150px; }
+h1 { font-family: var(--font-display); font-weight: 800; font-size: 2rem; letter-spacing: 0.08em; margin: 0; line-height: 1.2; }
+h2 { margin: 0; font-family: var(--font-display); font-size: 1.1rem; letter-spacing: 0.04em; }
+p { margin: 0; }
+.tag { color: var(--muted); font-size: 0.85rem; }
+.muted { color: var(--muted); font-size: 0.85rem; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: grid; gap: 10px; }
+.btn { border: 1px solid var(--line); background: transparent; padding: 9px 14px; border-radius: 8px; cursor: pointer; }
+.btn:hover:not(:disabled) { border-color: var(--accent); }
+.btn.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 700; padding-inline: 18px; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn:focus-visible, .cell:focus-visible, .chip:focus-visible, .seg button:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; }
+.seg button { border: 0; background: transparent; padding: 9px 8px; cursor: pointer; line-height: 1.3; text-align: center; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); font-weight: 700; }
+.seg small { display: block; font-size: 0.7rem; opacity: 0.85; font-weight: 400; }
+.field { display: grid; gap: 6px; }
+.field > span { font-size: 0.8rem; color: var(--muted); letter-spacing: 0.06em; }
+.rules { display: grid; gap: 6px; padding-left: 1.2em; margin: 0; }
+
+.targets { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px; }
+.tg { display: grid; gap: 0; justify-items: start; border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; background: var(--bg); }
+.tg span { font-size: 0.78rem; color: var(--muted); }
+.tg b { font-family: var(--font-display); font-size: 1.5rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.tg small { font-size: 0.74rem; color: var(--accent); }
+.sum { font-variant-numeric: tabular-nums; }
+.sum b { font-size: 1.1rem; color: var(--accent); }
+
+.hb { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: grid; gap: 10px; }
+.hb-head { display: grid; gap: 8px; }
+.hb-head b { font-family: var(--font-display); font-size: 1rem; }
+.chips { display: flex; gap: 5px; flex-wrap: wrap; }
+.chip { background: var(--card); color: var(--card-ink); border: 1.5px solid var(--card-edge); border-radius: 6px; padding: 1px 6px; font-family: var(--font-display); font-weight: 800; font-size: 1.02rem; line-height: 1.5; min-width: 42px; text-align: center; }
+button.chip { cursor: pointer; }
+.chip.red { color: var(--card-red); }
+.chip.use, .chip[aria-pressed="true"] { outline: 2.5px solid var(--accent); outline-offset: 1px; }
+button.chip[aria-pressed="true"] { transform: translateY(-3px); }
+.cells { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+.cell { position: relative; display: grid; gap: 0; justify-items: center; align-content: center; min-height: 68px; padding: 4px 1px; border: 1.5px solid var(--line); border-radius: 8px; background: transparent; cursor: pointer; font-variant-numeric: tabular-nums; }
+.cell small { font-size: 0.62rem; color: var(--muted); line-height: 1.3; white-space: nowrap; }
+.cell b { font-size: 1.1rem; line-height: 1.25; }
+.cell .pv { min-height: 1.2em; font-size: 0.72rem; color: var(--muted); line-height: 1.3; }
+.cell.hit .pv { color: var(--good); font-weight: 700; }
+.cell.taken { opacity: 0.7; border-style: dashed; }
+.cell.asg { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.cell.asg small, .cell.asg .pv, .cell.asg.hit .pv { color: var(--on-accent); }
+.cell.ok::after { content: ''; position: absolute; inset: -4px; border: 2.5px solid var(--good); border-radius: 11px; pointer-events: none; }
+.cell:disabled { cursor: default; }
+
+.bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; background: var(--panel); border-top: 1px solid var(--line);
+  padding: 10px max(16px, env(safe-area-inset-left, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-right, 0px)); }
+.bar-in { max-width: 720px; margin: 0 auto; display: grid; gap: 6px; }
+.bar-row { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.bar-btns { display: flex; gap: 8px; }
+.stat { font-size: 0.85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.stat b { color: var(--ink); }
+
+.result { text-align: center; justify-items: center; padding: 20px 16px; }
+.big { font-family: var(--font-display); font-weight: 800; font-size: 2.6rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.rank { font-family: var(--font-display); font-weight: 800; font-size: 1.3rem; color: var(--accent); }
+.rows { display: grid; gap: 8px; text-align: left; width: 100%; }
+.rrow { display: grid; gap: 4px; border-top: 1px solid var(--line); padding-top: 8px; }
+.rrow .line { display: flex; gap: 8px; flex-wrap: wrap; align-items: baseline; }
+.rrow .chip { font-size: 0.9rem; min-width: 36px; }
+.sharebox { width: 100%; max-width: 420px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--ink); font: inherit; font-size: 0.85rem; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+details.rl { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; background: var(--panel); }
+details.rl summary { cursor: pointer; font-weight: 700; }
+details.rl dl { margin: 8px 0 0; display: grid; gap: 8px; }
+details.rl dt { font-weight: 700; }
+details.rl dd { margin: 0; color: var(--muted); font-size: 0.82rem; }
+
+.hand { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; padding-top: 10px; }
+.pc { position: relative; aspect-ratio: 5 / 7; display: grid; grid-template-rows: 1fr 1fr; align-items: end; justify-items: center; padding: 6px 0; background: var(--card); color: var(--card-ink); border: 1.5px solid var(--card-edge); border-radius: 9px; font-family: var(--font-display); font-weight: 800; line-height: 1; transition: transform 0.12s; }
+.pc .rk { font-size: clamp(1.4rem, 6.5vw, 2rem); }
+.pc .su { font-size: clamp(1.3rem, 6vw, 1.8rem); align-self: start; padding-top: 2px; }
+.pc.red { color: var(--card-red); }
+button.pc { cursor: pointer; font-size: inherit; }
+button.pc:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.pc.use { outline: 2.5px solid var(--accent); outline-offset: 2px; }
+.pc.out { opacity: 0.4; border-style: dashed; transform: translateY(10px); }
+.pc em { position: absolute; left: 0; right: 0; bottom: -17px; font-style: normal; font-family: var(--font-body); font-size: 0.7rem; font-weight: 700; color: var(--ink); text-align: center; }
+.pc.new::before { content: 'NEW'; position: absolute; top: -9px; left: 50%; transform: translateX(-50%); background: var(--accent); color: var(--on-accent); font-family: var(--font-body); font-size: 0.58rem; font-weight: 700; padding: 0 5px; border-radius: 4px; line-height: 1.5; }
+.glist { display: grid; gap: 8px; }
+.grow { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; text-align: left; border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; background: var(--bg); cursor: pointer; }
+.grow:hover { border-color: var(--accent); }
+.grow:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.grow > div:first-child { display: grid; gap: 0; }
+.grow > div:first-child .muted { font-size: 0.78rem; }
+.grow .gs { display: grid; justify-items: end; line-height: 1.25; }
+.grow .gs b { font-family: var(--font-display); font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+.grow .gs .muted { font-size: 0.7rem; }
+.grow.used { opacity: 0.55; cursor: default; border-style: dashed; }
+.grow.used .gs { display: block; }
+
+.hand.h7 { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; } .hand.h6 { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.h7 .pc .rk { font-size: clamp(1rem, 4.6vw, 1.5rem); } .h7 .pc .su { font-size: clamp(0.95rem, 4.2vw, 1.35rem); }
+.pc.blank { background: transparent; border-style: dotted; opacity: 0.4; }
+.pc.sel { outline: 2.5px solid var(--accent); outline-offset: 2px; transform: translateY(-8px); }
+.felt { display: flex; gap: 16px; align-items: flex-end; justify-content: center; flex-wrap: wrap; }
+.felt > .pc { width: 64px; } .felt > span { align-self: center; }
+.felt.two { align-items: flex-start; } .felt.two > div { display: grid; gap: 4px; justify-items: center; width: 64px; }
+.felt.two .pc { width: 64px; }
+
+.kl { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; align-items: start; width: 100%; }
+.kcol { display: block; min-width: 0; }
+.kc { position: relative; display: flex; align-items: flex-start; justify-content: flex-start; width: 100%; aspect-ratio: 5 / 7; padding: 2px 3px; text-align: left; font-family: var(--font-display); font-weight: 800; font-size: clamp(0.7rem, 3.3vw, 0.98rem); line-height: 1.15; background: var(--card); color: var(--card-ink); border: 1.5px solid var(--card-edge); border-radius: 6px; cursor: pointer; }
+.kc { box-shadow: 0 -3px 5px -2px rgba(0, 0, 0, 0.35); }
+.kc.red { color: var(--card-red); background: color-mix(in srgb, var(--card) 90%, var(--card-red) 10%); }
+.kc.slot, .kc.sel { box-shadow: none; }
+.kc.down { background: repeating-linear-gradient(45deg, var(--accent) 0 3px, transparent 3px 6px), var(--panel); border-color: var(--accent); cursor: default; color: var(--ink); text-align: center; }
+button.kc.down { cursor: pointer; }
+.kc.slot { background: transparent; border-style: dotted; opacity: 0.6; color: var(--muted); text-align: center; align-items: center; justify-content: center; }
+div.kc.slot { cursor: default; }
+.kc.sel { outline: 3px solid var(--accent); outline-offset: 0; z-index: 2; }
+.kc:focus-visible { outline: 3px solid var(--accent); z-index: 3; }
+
+.kl.k8 { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 3px; }
+.pc.back { background: repeating-linear-gradient(45deg, var(--accent) 0 4px, transparent 4px 8px), var(--panel); border-color: var(--accent); cursor: pointer; }
+.hand { width: 100%; }
+.betrow { display: grid; gap: 8px; width: 100%; }
+.betrow .btn { padding: 8px 4px; line-height: 1.3; }
+.hand.h2 { grid-template-columns: repeat(2, 64px); justify-content: center; padding-top: 4px; }
+.hand.h4 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; max-width: 300px; margin-inline: auto; width: 100%; }
+.chipbar { font-size: 1.1rem; margin: 2px 0 4px; } .chipbar b { font-family: var(--font-display); font-size: 1.5rem; }
+.gh { font-size: 0.85rem; font-weight: 700; color: var(--muted); margin: 10px 0 2px; }
+@media (min-width: 560px) { .hb-head { grid-template-columns: auto 1fr; align-items: center; } }
+
+.audbtn { width: 34px; height: 34px; min-height: 0; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font-size: 1.1rem; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.audbtn[data-off="1"] { opacity: 0.55; text-decoration: line-through; }
+.audwrap { display: flex; gap: 6px; align-items: center; flex: none; }
+.audwrap > button { white-space: nowrap; flex: none; }
+header > div:first-child { min-width: 0; }
+header:has(.audwrap) h1 { font-size: min(1.5rem, 5.2vw) !important; letter-spacing: 0.03em; }
+#audpanel { position: fixed; top: 64px; right: 12px; width: min(300px, calc(100vw - 24px)); max-height: calc(100vh - 80px); overflow: auto; z-index: 50; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 14px; padding: 14px; box-shadow: 0 10px 30px rgba(0,0,0,0.22); display: grid; gap: 10px; }
+#audpanel[hidden] { display: none; }
+#audpanel .ahead { display: flex; justify-content: space-between; align-items: center; }
+#audpanel .aclose { width: 32px; height: 32px; min-height: 0; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: transparent; color: var(--ink); font-size: 1.1rem; cursor: pointer; }
+#audpanel .arow { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+#audpanel .atg { min-width: 64px; min-height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink); font: inherit; cursor: pointer; }
+#audpanel .atg[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 700; }
+#audpanel .alabel { font-size: 0.8rem; color: var(--muted); letter-spacing: 0.06em; }
+#audpanel .alist { display: grid; gap: 6px; }
+#audpanel .atr { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 44px; padding: 6px 12px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+#audpanel .atr span { font-size: 0.78rem; color: var(--muted); }
+#audpanel .atr[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+#audpanel input[type=range] { flex: 1; min-width: 0; accent-color: var(--accent); }
+
+
+.rich-op { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.op { border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px; display: grid; justify-items: center; background: var(--bg); }
+.op b { font-size: 0.82rem; }
+.op .n { font-family: var(--font-display); font-weight: 800; font-size: 1.6rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.op small { font-size: 0.7rem; color: var(--muted); }
+.op { transition: border-color .2s, box-shadow .2s, background .2s; }
+.op.act { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.op.act small { color: var(--accent); font-weight: 700; font-size: 0.8rem; animation: bubpop .3s ease-out; }
+.op.act.sp { background: color-mix(in srgb, var(--accent) 16%, var(--bg)); }
+.op.act.sp small { font-size: 0.92rem; }
+.srow i.last { outline: 2px solid var(--accent); outline-offset: 1px; animation: bubpop .3s ease-out; }
+.hobub { color: var(--accent); font-weight: 700; animation: bubpop .3s ease-out; display: inline-block; }
+.hobub.sp { font-size: 1.05em; }
+.hand.cpuact { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 12px; }
+@keyframes bubpop { from { transform: scale(.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .op.act small, .srow i.last, .hobub { animation: none; } }
+.rlog { font-size: 0.8rem; color: var(--muted); display: grid; gap: 2px; text-align: left; min-height: 4.6em; }
+.sgrid { display: grid; gap: 3px; }
+.srow { display: grid; grid-template-columns: 22px repeat(13, minmax(0, 1fr)); gap: 2px; align-items: center; }
+.srow b { text-align: center; font-size: 0.95rem; }
+.srow b.red { color: var(--card-red); }
+.srow i { font-style: normal; text-align: center; font-size: 0.7rem; border: 1px dotted var(--line); border-radius: 3px; aspect-ratio: 1 / 1.3; display: flex; align-items: center; justify-content: center; color: var(--card-ink); }
+.srow i.on { background: var(--card); border: 1px solid var(--card-edge); font-weight: 800; }
+.srow i.on.red { color: var(--card-red); }
+.pc.dim { opacity: 0.42; }
+.audhint { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 8px 8px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); font-size: 0.85rem; color: var(--muted); }
+.audhint button { flex: none; width: 32px; height: 32px; min-height: 0; padding: 0; border-radius: 50%; border: 0; background: transparent; color: var(--ink); font-size: 1.1rem; cursor: pointer; }
+/* ===== ショップ ===== */
+[data-back="lattice"] .kc.down, [data-back="lattice"] .pc.back, .sv .pc.back.bk-lattice { background: repeating-linear-gradient(45deg,#2c5aa0 0 2px,transparent 2px 7px),repeating-linear-gradient(-45deg,#2c5aa0 0 2px,transparent 2px 7px),#e8efff; border-color: #2c5aa0; color: #17315e; text-shadow: 0 0 3px rgba(255,255,255,.95); }
+[data-back="dots"] .kc.down, [data-back="dots"] .pc.back, .sv .pc.back.bk-dots { background: radial-gradient(circle,#c0392f 0 2.4px,transparent 2.8px) 0 0/8px 8px,#fbeaea; border-color: #c0392f; color: #7a1f18; text-shadow: 0 0 3px rgba(255,255,255,.95); }
+[data-back="stripe"] .kc.down, [data-back="stripe"] .pc.back, .sv .pc.back.bk-stripe { background: repeating-linear-gradient(90deg,#1f7a4a 0 5px,#d9efe2 5px 10px); border-color: #1f7a4a; color: #0e3d24; text-shadow: 0 0 3px rgba(255,255,255,.95); }
+[data-back="checker"] .kc.down, [data-back="checker"] .pc.back, .sv .pc.back.bk-checker { background: conic-gradient(#5b3f8f 25%,#e9e0f7 0 50%,#5b3f8f 0 75%,#e9e0f7 0) 0 0/10px 10px; border-color: #5b3f8f; color: #2c1b52; text-shadow: 0 0 3px rgba(255,255,255,.95); }
+[data-back="night"] .kc.down, [data-back="night"] .pc.back, .sv .pc.back.bk-night { background: radial-gradient(circle at 20% 30%,#fff 0 1px,transparent 1.6px),radial-gradient(circle at 70% 60%,#ffd77a 0 1.2px,transparent 1.9px),radial-gradient(circle at 45% 85%,#fff 0 1px,transparent 1.6px),radial-gradient(circle at 85% 15%,#fff 0 1px,transparent 1.6px),linear-gradient(160deg,#0b1a4a,#2a1b5e); border-color: #8fa8ff; color: #ffffff; text-shadow: 0 0 3px rgba(0,0,0,.8); }
+[data-back="gold"] .kc.down, [data-back="gold"] .pc.back, .sv .pc.back.bk-gold { background: repeating-radial-gradient(circle at 50% 50%,#d4a62a 0 2px,#7a5a10 2px 5px); border-color: #f0c14b; color: #ffffff; text-shadow: 0 0 3px rgba(0,0,0,.8); }
+[data-back="sunset"] .kc.down, [data-back="sunset"] .pc.back, .sv .pc.back.bk-sunset { background: repeating-linear-gradient(0deg,rgba(255,255,255,.16) 0 2px,transparent 2px 7px),linear-gradient(160deg,#ff9a5a,#d6455d 50%,#5a3a9a); border-color: #ffd9c0; color: #ffffff; text-shadow: 0 0 3px rgba(0,0,0,.8); }
+.sv .pc.back.bk-classic { background: repeating-linear-gradient(45deg, var(--accent) 0 4px, transparent 4px 8px), var(--panel); border-color: var(--accent); }
+:is(:root, div)[data-table="cream"] { --bg: #f3ead7; --panel: #fbf5e7; --ink: #2b2418; --muted: #6f6450; --line: #d9ccb0; --accent: #a4501a; --on-accent: #ffffff; --good: #2f7d4e; color-scheme: light; }
+:is(:root, div)[data-table="felt"] { --bg: #0f3d2a; --panel: #15503a; --ink: #eef6ee; --muted: #a9c7b5; --line: #2a6b4f; --accent: #f0c14b; --on-accent: #231a02; --good: #7fe0a8; color-scheme: dark; }
+:is(:root, div)[data-table="midnight"] { --bg: #0b1630; --panel: #12224a; --ink: #e7edff; --muted: #9fb0d8; --line: #27407a; --accent: #7fb2ff; --on-accent: #07142e; --good: #6fd9b0; color-scheme: dark; }
+:is(:root, div)[data-table="sakura"] { --bg: #f8e8ee; --panel: #fff3f6; --ink: #3a2230; --muted: #7d5f70; --line: #ebc7d4; --accent: #c2456b; --on-accent: #ffffff; --good: #2f8a5c; color-scheme: light; }
+:is(:root, div)[data-table="wine"] { --bg: #2a0f1a; --panel: #3b1625; --ink: #f7e9ee; --muted: #cba3b2; --line: #5e2a3d; --accent: #f2b46d; --on-accent: #2a1203; --good: #8fe0a8; color-scheme: dark; }
+:is(:root, div)[data-table="charcoal"] { --bg: #161718; --panel: #212325; --ink: #ececec; --muted: #a0a4a6; --line: #3a3d40; --accent: #e8b04a; --on-accent: #1d1303; --good: #7fe0a8; color-scheme: dark; }
+div[data-table="classic"] { --bg: #e5ece7; --panel: #f5f8f5; --ink: #15211b; --muted: #56655d; --line: #c2d0c7; --accent: #a45c12; --on-accent: #ffffff; --good: #1f7a4a; }
+@media (prefers-color-scheme: dark) { div[data-table="classic"] { --bg: #0d1f19; --panel: #142b23; --ink: #e8f0ea; --muted: #9db2a6; --line: #284338; --accent: #e3a444; --on-accent: #1d1303; --good: #6fd09a; } }
+body, #app { background: var(--bg); color: var(--ink); }
+:is(:root, div)[data-face="classic"] { --card: #fbfaf6; --card-ink: #1c2420; --card-red: #c0392f; --card-edge: #b9c4bc; }
+:is(:root, div)[data-face="four"] { --card: #fbfaf6; --card-ink: #1c2420; --card-red: #c0392f; --card-edge: #b9c4bc; }
+:is(:root, div)[data-face="gold"] { --card: #fbf3dc; --card-ink: #2a2110; --card-red: #b5322a; --card-edge: #c9a24a; }
+:is(:root, div)[data-face="dark"] { --card: #1d2420; --card-ink: #eef2ee; --card-red: #ff7b6b; --card-edge: #5b6b62; }
+[data-face="four"] .pc.s2, [data-face="four"] .kc.s2 { color: #1f5fbf; }
+[data-face="four"] .pc.s3, [data-face="four"] .kc.s3 { color: #1b7a3a; }
+[data-face="four"] .kc.s2 { background: color-mix(in srgb, var(--card) 90%, #1f5fbf 10%); }
+[data-face="four"] .kc.s3 { background: color-mix(in srgb, var(--card) 90%, #1b7a3a 10%); }
+div[data-face]:not([data-face="four"]) .pc.s2 { color: var(--card-red); }
+div[data-face]:not([data-face="four"]) .pc.s3 { color: var(--card-ink); }
+.shopgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.si { border: 1px solid var(--line); border-radius: 12px; padding: 10px; background: var(--panel); display: grid; gap: 8px; align-content: start; justify-items: center; text-align: center; }
+.si.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.si b { font-family: var(--font-display); font-size: 0.98rem; line-height: 1.3; }
+.si .btn { width: 100%; min-height: 40px; }
+.sv { display: flex; gap: 4px; align-items: center; justify-content: center; min-height: 84px; width: 100%; }
+.sv .pc { width: 52px; padding: 3px 0; }
+.sv.fv { gap: 3px; } .sv.fv .pc { width: 34px; padding: 2px 0; } .sv.fv .pc .rk { font-size: 0.95rem; } .sv.fv .pc .su { font-size: 0.9rem; padding-top: 0; }
+.tv { width: 100%; border-radius: 8px; padding: 8px; background: var(--bg); border: 1px solid var(--line); color: var(--ink); display: grid; gap: 6px; text-align: left; font-size: 0.8rem; }
+.tv i { display: block; height: 26px; border-radius: 6px; background: var(--panel); border: 1px solid var(--line); }
+.tv u { display: block; width: 22px; height: 6px; border-radius: 3px; background: var(--accent); }
+.shopnote { font-size: 0.85rem; color: var(--muted); margin: 6px 0 0; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script>
+var SUITS = ['♠', '♥', '♦', '♣'];
+var SUITNAME = ['スペード', 'ハート', 'ダイヤ', 'クラブ'];
+var RANKNAME = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+
+/* 得点表（シミュレーション調整済み） */
+var POKER_SCORE = [28, 58, 88, 108, 125, 145, 175, 225, 300];
+var POKER_NAME = ['役なし', 'ワンペア', 'ツーペア', 'スリーカード', 'ストレート', 'フラッシュ', 'フルハウス', 'フォーカード', 'ストレートフラッシュ'];
+var BJ_BASE = [22, 42, 72, 100];
+var FLUSH_SCORE = [0, 0, 32, 58, 92, 152, 210, 280];
+var STRAIGHT_SCORE = [0, 0, 35, 75, 125, 175, 230, 300];
+var FIFTEEN_SCORE = [18, 34, 54, 74, 98, 126, 156, 186];
+
+var GAMES = [
+  { id: 'poker', name: 'ポーカー', short: 'ポーカ', rule: '5枚で役を作る', table: '役なし28 / ワンペア58 / ツーペア88 / スリーカード108 / ストレート125 / フラッシュ145 / フルハウス175 / フォーカード225 / ストレートフラッシュ300' },
+  { id: 'blackjack', name: 'ブラックジャック', short: 'BJ', rule: '2〜5枚で21を目指す。超えると0点', table: '枚数ごとの基本点（2枚22 / 3枚42 / 4枚72 / 5枚100）から、21との差1につき15点を引く。Aは1か11の高い方' },
+  { id: 'high', name: 'ハイ', short: 'ハイ', rule: '5枚の数字の合計が大きいほど高得点', table: '(合計−28)×3。A=14、K=13、Q=12、J=11' },
+  { id: 'low', name: 'ローボール', short: 'ロー', rule: '5枚の数字の合計が小さいほど高得点', table: '(47−合計)×3。A=1、K=13、Q=12、J=11' },
+  { id: 'flush', name: 'フラッシュ', short: 'フラ', rule: '同じ柄のカードを何枚でも', table: '1枚0 / 2枚32 / 3枚58 / 4枚92 / 5枚152 / 6枚210 / 7枚280' },
+  { id: 'fifteen', name: '15', short: '15', rule: '5枚のうち足して15になる組み合わせの数', table: '0個18 / 1個34 / 2個54 / 3個74 / 4個98 / 5個126 / 6個156 / 7個以上186。絵札は10、A=1' },
+  { id: 'straight', name: 'ストレート', short: 'スト', rule: '連番のカードを何枚でも（Aは1のみ）', table: '1枚0 / 2枚35 / 3枚75 / 4枚125 / 5枚175 / 6枚230 / 7枚300' }
+];
+var LEVELS = [
+  { id: 'easy', name: '入門', note: '役名つき・合った枠が分かる', label: true, marks: true, minAmb: 0, maxAmb: 3 },
+  { id: 'normal', name: 'ふつう', note: '目標点だけ・合った数だけ分かる', label: false, marks: false, minAmb: 5, maxAmb: 99 },
+  { id: 'hard', name: '達人', note: 'まぎらわしい手札が多い', label: false, marks: false, minAmb: 10, maxAmb: 99 }
+];
+var HAND_NAMES = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
+function levelById(id) { return LEVELS.filter(function (l) { return l.id === id; })[0]; }
+
+/* ---------- 役の判定と採点 ---------- */
+function pokerClass(cs) {
+  var ranks = cs.map(function (c) { return c.r; }).sort(function (a, b) { return a - b; });
+  var cnt = {};
+  ranks.forEach(function (r) { cnt[r] = (cnt[r] || 0) + 1; });
+  var c = Object.keys(cnt).map(function (k) { return cnt[k]; }).sort(function (a, b) { return b - a; });
+  var flush = cs.every(function (x) { return x.s === cs[0].s; });
+  var uniq = ranks.filter(function (r, i) { return ranks.indexOf(r) === i; });
+  var straight = false;
+  if (uniq.length === 5) {
+    if (uniq[4] - uniq[0] === 4) straight = true;
+    else if (uniq.join() === '1,10,11,12,13') straight = true;
+  }
+  if (straight && flush) return 8;
+  if (c[0] === 4) return 7;
+  if (c[0] === 3 && c[1] === 2) return 6;
+  if (flush) return 5;
+  if (straight) return 4;
+  if (c[0] === 3) return 3;
+  if (c[0] === 2 && c[1] === 2) return 2;
+  if (c[0] === 2) return 1;
+  return 0;
+}
+function fifteenCount(cs) {
+  var vals = cs.map(function (c) { return Math.min(c.r, 10); });
+  var n = 0;
+  for (var m = 1; m < (1 << vals.length); m++) {
+    var sum = 0, size = 0;
+    for (var i = 0; i < vals.length; i++) if (m & (1 << i)) { sum += vals[i]; size++; }
+    if (size >= 2 && sum === 15) n++;
+  }
+  return n;
+}
+function bad() { return { ok: false }; }
+function good(score, label) { return { ok: true, score: score, label: label }; }
+function evalGame(id, cs) {
+  var n = cs.length, i;
+  switch (id) {
+    case 'poker':
+      if (n !== 5) return bad();
+      var pc = pokerClass(cs);
+      return good(POKER_SCORE[pc], POKER_NAME[pc]);
+    case 'blackjack':
+      if (n < 2 || n > 5) return bad();
+      var sum = 0, ace = false;
+      cs.forEach(function (c) { sum += Math.min(c.r, 10); if (c.r === 1) ace = true; });
+      if (sum > 21) return good(0, 'バースト');
+      var t = (ace && sum + 10 <= 21) ? sum + 10 : sum;
+      return good(Math.max(0, BJ_BASE[n - 2] - 15 * (21 - t)), n + '枚で' + t);
+    case 'high':
+      if (n !== 5) return bad();
+      var h = 0; cs.forEach(function (c) { h += (c.r === 1 ? 14 : c.r); });
+      return good(Math.max(0, (h - 28) * 3), '合計' + h);
+    case 'low':
+      if (n !== 5) return bad();
+      var l = 0; cs.forEach(function (c) { l += c.r; });
+      return good(Math.max(0, (47 - l) * 3), '合計' + l);
+    case 'flush':
+      for (i = 1; i < n; i++) if (cs[i].s !== cs[0].s) return bad();
+      return good(FLUSH_SCORE[n], n + '枚');
+    case 'fifteen':
+      if (n !== 5) return bad();
+      var f = fifteenCount(cs);
+      return good(FIFTEEN_SCORE[Math.min(f, 7)], f + '個');
+    case 'straight':
+      var rs = cs.map(function (c) { return c.r; }).sort(function (a, b) { return a - b; });
+      for (i = 1; i < n; i++) if (rs[i] !== rs[i - 1] + 1) return bad();
+      return good(STRAIGHT_SCORE[n], n + '枚連番');
+  }
+}
+function subset(hand, mask) { return hand.filter(function (c, i) { return mask & (1 << i); }); }
+function bestFor(id, hand) {
+  var best = { score: -1, mask: 0, label: '' };
+  for (var m = 1; m < (1 << hand.length); m++) {
+    var ev = evalGame(id, subset(hand, m));
+    if (ev.ok && ev.score > best.score) best = { score: ev.score, mask: m, label: ev.label };
+  }
+  return best;
+}
+
+/* ---------- 乱数・山札・問題生成 ---------- */
+function hashStr(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function mulberry32(a) {
+  return function () { a |= 0; a = (a + 0x6D2B79F5) | 0; var t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+function newDeck() { var d = []; for (var s = 0; s < 4; s++) for (var r = 1; r <= 13; r++) d.push({ r: r, s: s }); return d; }
+function shuffle(a, rng) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(rng() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function sortHand(h) { return h.slice().sort(function (a, b) { return a.r - b.r || a.s - b.s; }); }
+
+var PERMS = [];
+(function gen(p, used) {
+  if (p.length === 7) { PERMS.push(p.slice()); return; }
+  for (var j = 0; j < 7; j++) if (!(used & (1 << j))) { p.push(j); gen(p, used | (1 << j)); p.pop(); }
+})([], 0);
+
+/* 7組×7ゲームの最善の割り当て。assign[i] = 手札iが入る枠 */
+function analyze(M) {
+  var best = -1, count = 0, assign = null, k, i;
+  for (k = 0; k < PERMS.length; k++) {
+    var p = PERMS[k], t = 0;
+    for (i = 0; i < 7; i++) t += M[i][p[i]].score;
+    if (t > best) { best = t; count = 1; assign = p; } else if (t === best) count++;
+  }
+  return { total: best, count: count, assign: assign.slice() };
+}
+/* 最善が1通りに決まる問題だけを使う。minAmb は、目標点と同じ点を出せる「まぎらわしい手札」の数の下限 */
+function makePuzzle(seed, minAmb, maxAmb) {
+  var best = null, bestD = 1e9;
+  if (maxAmb == null) maxAmb = 99;
+  for (var k = 0; k < 400; k++) {
+    var rng = mulberry32(hashStr(seed + '#' + k));
+    var deck = shuffle(newDeck(), rng);
+    var hands = [], M = [], i, j;
+    for (i = 0; i < 7; i++) {
+      var hand = sortHand(deck.slice(i * 7, i * 7 + 7));
+      hands.push(hand);
+      M.push(GAMES.map(function (g) { return bestFor(g.id, hand); }));
+    }
+    var an = analyze(M);
+    if (an.count !== 1) continue;
+    var targets = [], slotHand = [];
+    for (i = 0; i < 7; i++) { targets[an.assign[i]] = M[i][an.assign[i]].score; slotHand[an.assign[i]] = i; }
+    var amb = 0;
+    for (j = 0; j < 7; j++) { var c = 0; for (i = 0; i < 7; i++) if (M[i][j].score === targets[j]) c++; amb += c - 1; }
+    var cand = { seed: seed, tries: k + 1, hands: hands, M: M, opt: an, targets: targets, slotHand: slotHand, amb: amb };
+    var d = amb < minAmb ? minAmb - amb : (amb > maxAmb ? amb - maxAmb : 0);
+    if (d === 0) return cand;
+    if (d < bestD) { best = cand; bestD = d; }
+  }
+  return best;
+}
+
+/* ---------- 状態 ---------- */
+var UI = { screen: 'menu', source: 'daily', level: 'normal' };
+var P = null, D = null;
+function pad(n) { return (n < 10 ? '0' : '') + n; }
+function todayStr() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function startPuzzle() {
+  var seed = UI.source === 'daily' ? 'daily-' + todayStr() : 'free-' + Math.random().toString(36).slice(2);
+  var lv = levelById(UI.level);
+  P = { puz: makePuzzle(seed, lv.minAmb, lv.maxAmb), lv: lv, source: UI.source, assign: [-1, -1, -1, -1, -1, -1, -1], sel: [0, 0, 0, 0, 0, 0, 0],
+        checks: 0, history: [], marks: null, marksKey: '', done: false, gaveUp: false, confirmGive: false };
+  UI.screen = 'play';
+  render();
+  window.scrollTo(0, 0);
+}
+function assignedCount() { return P.assign.filter(function (a) { return a >= 0; }).length; }
+function rankOf(n) { return n <= 1 ? 'S' : n === 2 ? 'A' : n <= 4 ? 'B' : n <= 8 ? 'C' : 'D'; }
+function loadBest() { try { return JSON.parse(localStorage.getItem('tefuda7q-best') || '{}') || {}; } catch (e) { return {}; } }
+function saveBest(o) { try { localStorage.setItem('tefuda7q-best', JSON.stringify(o)); } catch (e) {} }
+
+function tapCell(i, j) {
+  if (P.done) return;
+  P.confirmGive = false;
+  if (P.assign[i] === j) { P.assign[i] = -1; return; }
+  for (var k = 0; k < 7; k++) if (P.assign[k] === j) P.assign[k] = -1;
+  P.assign[i] = j;
+}
+function check() {
+  if (assignedCount() < 7 || P.done) return;
+  P.checks++;
+  var marks = [], n = 0;
+  for (var i = 0; i < 7; i++) {
+    var j = P.assign[i], ok = P.puz.M[i][j].score === P.puz.targets[j];
+    marks.push(ok); if (ok) n++;
+  }
+  P.history.push(n); P.marks = marks; P.marksKey = P.assign.join(',');
+  if (n === 7) {
+    P.done = true;
+    P.result = { checks: P.checks, rank: rankOf(P.checks), prev: 0, newBest: false };
+    P.result.chips = pzChips(P.lv.id, P.result.rank); chipsAdd(P.result.chips); sfx('fanfare');
+    var best = loadBest(), key = P.lv.id + '-' + P.source;
+    P.result.prev = best[key] || 0;
+    if (!best[key] || P.checks < best[key]) { best[key] = P.checks; saveBest(best); P.result.newBest = P.result.prev > 0; }
+  }
+}
+
+/* ---------- 描画 ---------- */
+function red(c) { return c.s === 1 || c.s === 2; }
+function chip(c, use) { return '<span class="chip' + (red(c) ? ' red' : '') + (use ? ' use' : '') + '" aria-label="' + SUITNAME[c.s] + 'の' + RANKNAME[c.r] + '">' + SUITS[c.s] + RANKNAME[c.r] + '</span>'; }
+function chipBtn(c, h, k, on) { return '<button class="chip' + (red(c) ? ' red' : '') + '" data-h="' + h + '" data-c="' + k + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + SUITNAME[c.s] + 'の' + RANKNAME[c.r] + '">' + SUITS[c.s] + RANKNAME[c.r] + '</button>'; }
+function marksShown() { return P.lv.marks && P.marks && P.marksKey === P.assign.join(','); }
+
+function cellHTML(i, j) {
+  var t = P.puz.targets[j], asg = P.assign[i] === j, mask = P.sel[i];
+  var taken = !asg && P.assign.some(function (a, k) { return k !== i && a === j; });
+  var pv = '', hit = false;
+  if (mask) {
+    var ev = evalGame(GAMES[j].id, subset(P.puz.hands[i], mask));
+    pv = ev.ok ? String(ev.score) : '−';
+    hit = ev.ok && ev.score === t;
+  }
+  var ok = asg && marksShown() && P.marks[i];
+  var cls = 'cell' + (asg ? ' asg' : '') + (taken ? ' taken' : '') + (hit ? ' hit' : '') + (ok ? ' ok' : '');
+  var label = '手札' + HAND_NAMES[i] + 'を' + GAMES[j].name + 'の枠へ。目標' + t + '点' + (asg ? '。選択中' : '') + (mask ? '。いまのカードの組み合わせは' + (pv === '−' ? 'このゲームでは使えません' : pv + '点') : '');
+  return '<button class="' + cls + '" data-i="' + i + '" data-j="' + j + '" aria-pressed="' + (asg ? 'true' : 'false') + '" aria-label="' + label + '"><small>' + GAMES[j].short + '</small><b>' + t + '</b><span class="pv">' + pv + '</span></button>';
+}
+function boardHTML() {
+  var out = '';
+  for (var i = 0; i < 7; i++) {
+    out += '<section class="hb"><div class="hb-head"><b>手札' + HAND_NAMES[i] + '</b><div class="chips">' +
+      P.puz.hands[i].map(function (c, k) { return chipBtn(c, i, k, !!(P.sel[i] & (1 << k))); }).join('') + '</div></div><div class="cells">';
+    for (var j = 0; j < 7; j++) out += cellHTML(i, j);
+    out += '</div></section>';
+  }
+  return out;
+}
+function targetsHTML() {
+  var pz = P.puz;
+  return '<section class="panel"><h2>目標点（最高得点の組み合わせ）</h2><div class="targets">' + GAMES.map(function (g, j) {
+    return '<div class="tg"><span>' + g.name + '</span><b>' + pz.targets[j] + '</b>' + (P.lv.label ? '<small>' + pz.M[pz.slotHand[j]][j].label + '</small>' : '') + '</div>';
+  }).join('') + '</div><p class="sum muted">7つの目標点の合計 <b>' + pz.opt.total + '</b>点が、この7組で出せる最高得点です。各ゲームの枠に、その手札で作れる最高の組み合わせがちょうど目標点になる手札を当てはめます。カードをタップすると、その組み合わせの点が各枠の下に出ます。</p></section>';
+}
+function rulesHTML() {
+  return '<details class="rl"><summary>ルールと得点表</summary><dl>' + GAMES.map(function (g) { return '<div><dt>' + g.short + '：' + g.name + '</dt><dd>' + g.rule + '。' + g.table + '</dd></div>'; }).join('') + '</dl></details>';
+}
+function startHTML() {
+  var best = loadBest(), keys = Object.keys(best);
+  var bestTxt = keys.length ? '自己ベスト（答え合わせの最少回数）：' + keys.map(function (k) { var p = k.split('-'); return levelById(p[0]).name + (p[1] === 'daily' ? '(今日)' : '') + ' ' + best[k] + '回'; }).join('、') : '';
+  return '<header style="display:grid;gap:8px"><h1>目標点パズル</h1><p class="tag">7組の手札を、7つのゲームに当てはめる。</p></header>' +
+    '<section class="panel"><h2>あそびかた</h2><ol class="rules">' +
+    '<li>7組の手札（各7枚）と、7つのゲームの枠があります。</li>' +
+    '<li>各枠には、7組を最善に割り当てたときの得点（目標点）だけが書かれています。</li>' +
+    '<li>1組の手札を1つの枠に当てはめます。手札の中から最高の組み合わせを作ったとき、ちょうど目標点になる枠を探します。</li>' +
+    '<li>カードをタップすると「試し打ち」ができ、その組み合わせの点が各枠の下に出ます。</li>' +
+    '<li>7組すべて当てはめたら答え合わせ。目標点にぴったり合った枠の数が分かります。回数が少ないほど高ランクです。</li></ol></section>' +
+    '<section class="panel"><div class="field"><span>問題</span><div class="seg"><button data-source="daily" aria-pressed="' + (UI.source === 'daily') + '">今日の1問<small>' + todayStr() + '</small></button><button data-source="free" aria-pressed="' + (UI.source === 'free') + '">ランダム<small>毎回ちがう</small></button></div></div>' +
+    '<div class="field"><span>むずかしさ</span><div class="seg">' + LEVELS.map(function (l) { return '<button data-level="' + l.id + '" aria-pressed="' + (UI.level === l.id) + '">' + l.name + '<small>' + l.note + '</small></button>'; }).join('') + '</div></div>' +
+    '<button class="btn primary" id="start">はじめる</button>' + (bestTxt ? '<p class="muted">' + bestTxt + '</p>' : '') + '<button class="btn" id="home">メニューに戻る</button></section>';
+}
+function barHTML() {
+  var n = assignedCount();
+  var hist = P.history.length ? '答え合わせの結果：' + P.history.map(function (v) { return v + '/7'; }).join(' → ') : (P.lv.marks ? '合っている枠に緑の枠が付きます' : '目標点にぴったり合った枠の数だけが分かります');
+  return '<div class="bar"><div class="bar-in"><div class="bar-row"><span class="stat">当てはめ <b>' + n + '</b> / 7　答え合わせ <b>' + P.checks + '</b>回</span>' +
+    '<div class="bar-btns"><button class="btn" id="giveup">' + (P.confirmGive ? '本当に答えを見る' : '答えを見る') + '</button><button class="btn primary" id="check"' + (n < 7 ? ' disabled' : '') + '>答え合わせ</button></div></div>' +
+    '<div class="stat">' + hist + '</div></div></div>';
+}
+function resultHTML() {
+  var pz = P.puz, rows = '', j;
+  for (j = 0; j < 7; j++) {
+    var h = pz.slotHand[j], m = pz.M[h][j];
+    rows += '<div class="rrow"><div class="line"><b>' + GAMES[j].name + '</b><span>手札' + HAND_NAMES[h] + '　' + m.label + '　<b>' + m.score + '</b>点</span></div><div class="chips">' +
+      subset(pz.hands[h], m.mask).map(function (c) { return chip(c, true); }).join('') + '</div></div>';
+  }
+  var dateTxt = P.source === 'daily' ? todayStr() : 'ランダム';
+  var head, share = '';
+  if (P.gaveUp) {
+    head = '<div class="muted">答え</div><div class="big">' + pz.opt.total + '点</div><p class="muted">最高得点の組み合わせです。今回の記録はありません。</p>';
+  } else {
+    share = 'カードの広場 ' + dateTxt + ' ' + P.lv.name + ' ' + P.result.checks + '回でクリア ランク' + P.result.rank;
+    head = '<div class="muted">全7組が目標点にぴったり</div><div class="big">' + P.result.checks + '回</div><div class="rank">ランク ' + P.result.rank + '</div>' +
+      '<p style="margin:6px 0"><b>+' + P.result.chips + ' チップ</b><span class="muted">　所持チップ ' + chipsNow() + '</span></p>' +
+      '<p class="muted">' + (P.result.newBest ? '自己ベスト更新　' : '') + 'ランクの基準は仮設定です（1回でS、2回でA、3〜4回でB、5〜8回でC）</p>' +
+      '<textarea class="sharebox" id="sharebox" readonly rows="2" aria-label="結果の共有用テキスト">' + share + '</textarea>';
+  }
+  return '<section class="panel result">' + head + '<div class="actions">' + (share ? '<button class="btn" id="copy">結果をコピー</button>' : '') + '<button class="btn primary" id="again">もう一度</button><button class="btn" id="home">メニューに戻る</button></div>' +
+    '<h2 style="margin-top:6px">最高得点の組み合わせ</h2><div class="rows">' + rows + '</div></section>';
+}
+function render() {
+  var app = document.getElementById('app'), a = document.activeElement;
+  var keep = '';
+  if (a && a.dataset) {
+    if (a.dataset.h !== undefined) keep = '[data-h="' + a.dataset.h + '"][data-c="' + a.dataset.c + '"]';
+    else if (a.dataset.i !== undefined) keep = '[data-i="' + a.dataset.i + '"][data-j="' + a.dataset.j + '"]';
+    else if (a.dataset.d !== undefined) keep = '[data-d="' + a.dataset.d + '"]';
+    else if (a.dataset.z !== undefined) keep = '[data-z="' + a.dataset.z + '"]';
+    else if (a.dataset.kz !== undefined) keep = '[data-kz="' + a.dataset.kz + '"]';
+    else if (a.id) keep = '#' + a.id;
+  }
+  if (UI.screen === 'menu') { app.className = 'wrap'; app.innerHTML = menuHTML(); return; }
+  if (UI.screen === 'extra') { app.className = 'wrap'; app.innerHTML = extraHTML(); return; }
+  if (UI.screen === 'shop') { app.className = 'wrap'; app.innerHTML = shopHTML(); return; }
+  if (UI.screen === 'bet') { app.className = 'wrap'; app.innerHTML = betHTML(); return; }
+  if (UI.screen === 'pzstart') { app.className = 'wrap'; app.innerHTML = startHTML(); return; }
+  if (UI.screen === 'mini') { app.className = 'wrap playing'; app.innerHTML = zHTML(); }
+  else if (UI.screen === 'draw') { app.className = 'wrap' + (D.phase !== 'choose' && !D.done ? ' playing' : ''); app.innerHTML = drawHTML(); }
+  else {
+    app.className = 'wrap' + (P.done ? '' : ' playing');
+    var head = '<header style="display:flex;gap:12px;align-items:center;justify-content:space-between"><div style="display:grid;gap:4px"><h1 style="font-size:1.5rem">目標点パズル</h1><p class="tag">' + P.lv.name + '・' + (P.source === 'daily' ? '今日の1問 ' + todayStr() : 'ランダム') + '</p></div>' + (P.done ? '' : '<button class="btn" id="home">やめる</button>') + '</header>';
+    app.innerHTML = head + (P.done ? resultHTML() : targetsHTML() + rulesHTML() + boardHTML() + barHTML());
+  }
+  if (keep) { var el = document.querySelector(keep); if (el && !el.disabled) el.focus({ preventScroll: true }); }
+}
+
+/* ================= ドロー式の勝負（七番勝負・ミニゲーム集） ================= */
+var AVG = { poker: 61, blackjack: 61, high: 61, low: 60, flush: 62, fifteen: 60, straight: 63 };
+function gameById(id) { return GAMES.filter(function (g) { return g.id === id; })[0]; }
+var SER_CHIPS = { S: 100, A: 70, B: 45, C: 25, D: 10 };
+var PZ_BASE = { easy: 10, normal: 20, hard: 30 }, PZ_MULT = { S: 1.5, A: 1.2, B: 1, C: 0.8, D: 0.6 };
+function pzChips(lvId, rank) { return Math.round((PZ_BASE[lvId] || 10) * (PZ_MULT[rank] || 0.6)); }
+function seriesRank(t) { return t >= 620 ? 'S' : t >= 560 ? 'A' : t >= 500 ? 'B' : t >= 440 ? 'C' : 'D'; }
+function loadB(key) { try { return JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch (e) { return {}; } }
+function saveB(key, o) { try { localStorage.setItem(key, JSON.stringify(o)); } catch (e) {} }
+
+function dealRound() {
+  var deck = shuffle(newDeck(), mulberry32(hashStr(D.seed + '#r' + D.round)));
+  D.deck = deck; D.hand = sortHand(deck.slice(0, 5)); D.out = [false, false, false, false, false]; D.isNew = [false, false, false, false, false];
+  D.res = null; D.gameId = D.mode === 'single' ? D.single : null; D.phase = D.mode === 'single' ? 'discard' : 'choose';
+}
+function startSeries() {
+  var seed = UI.source === 'daily' ? 'series-' + todayStr() : 'sfree-' + Math.random().toString(36).slice(2);
+  D = { mode: 'series', seed: seed, source: UI.source, round: 0, log: [], total: 0, done: false, copied: false };
+  dealRound(); UI.screen = 'draw'; render(); window.scrollTo(0, 0);
+}
+function startSingle(id, bet) {
+  D = { mode: 'single', single: id, seed: 'm-' + Math.random().toString(36).slice(2), round: 0, plays: PLAYS[id] || (PLAYS[id] = []), bet: bet || 0, done: false };
+  dealRound(); UI.screen = 'draw'; render(); window.scrollTo(0, 0);
+}
+function usedIds() { return D.log.map(function (l) { return l.id; }); }
+function doExchange() {
+  var n = 0, k;
+  for (k = 0; k < 5; k++) if (D.out[k]) { D.hand[k] = D.deck[5 + n]; D.isNew[k] = true; n++; }
+  var b = bestFor(D.gameId, D.hand);
+  D.res = { score: b.score, label: b.label, mask: b.mask, swapped: n };
+  D.phase = 'result';
+  if (D.mode === 'series') {
+    D.log.push({ id: D.gameId, score: b.score, label: b.label, mask: b.mask, hand: D.hand.slice(), isNew: D.isNew.slice() });
+    D.total += b.score;
+  } else {
+    var mult = PK_MULT[Math.max(0, POKER_NAME.indexOf(b.label))], pay = Math.round(D.bet * mult), net = pay - D.bet;
+    chipsAdd(pay); D.res.pay = pay; D.res.net = net; D.res.mult = mult;
+    if (net > 0) sfx('win'); else if (net < 0) sfx('lose');
+    D.plays.push(net);
+    var best = loadB('tefuda7m2-best');
+    if (!(best[D.single] >= net)) { D.res.newBest = best[D.single] !== undefined; best[D.single] = net; saveB('tefuda7m2-best', best); }
+  }
+}
+function nextStep() {
+  if (D.mode === 'series') {
+    D.round++;
+    if (D.round >= 7) {
+      D.done = true;
+      D.chipGain = SER_CHIPS[seriesRank(D.total)]; chipsAdd(D.chipGain); sfx('fanfare');
+      var best = loadB('tefuda7s-best'), key = D.source;
+      D.prevBest = best[key] || 0; D.newBest = D.total > D.prevBest && D.prevBest > 0;
+      if (D.total > D.prevBest) { best[key] = D.total; saveB('tefuda7s-best', best); }
+      return;
+    }
+  } else { betAgain(D.single); return; }
+  dealRound();
+}
+
+function pc(c, o) {
+  o = o || {};
+  var cls = 'pc s' + c.s + (red(c) ? ' red' : '') + (o.sel ? ' sel' : '') + (o.out ? ' out' : '') + (o.isNew ? ' new' : '') + (o.use ? ' use' : '');
+  var lab = SUITNAME[c.s] + 'の' + RANKNAME[c.r] + (o.out ? '、交換する' : '') + (o.isNew ? '、新しく来たカード' : '') + (o.use ? '、得点に使われる' : '');
+  var inner = '<span class="rk">' + RANKNAME[c.r] + '</span><span class="su">' + SUITS[c.s] + '</span>' + (o.out ? '<em>交換</em>' : '');
+  if (o.btn !== undefined) return '<button class="' + cls + '" ' + (o.attr || 'data-d') + '="' + o.btn + '" aria-pressed="' + ((o.out || o.sel) ? 'true' : 'false') + '" aria-label="' + lab + '">' + inner + '</button>';
+  return '<div class="' + cls + '" role="img" aria-label="' + lab + '">' + inner + '</div>';
+}
+function drawRulesHTML() {
+  return '<details class="rl"><summary>ルールと得点表</summary><dl><div><dt>ドローの流れ</dt><dd>5枚が配られ、いらないカードを1回だけ（0〜5枚）交換できます。最後の5枚の中から、そのゲームで最も高く採点される組み合わせが得点になります。</dd></div>' +
+    GAMES.map(function (g) { return '<div><dt>' + g.short + '：' + g.name + '</dt><dd>' + g.rule + '。' + g.table + '</dd></div>'; }).join('') + '</dl></details>';
+}
+function dHead(sub) {
+  return '<header style="display:flex;gap:12px;align-items:center;justify-content:space-between"><div style="display:grid;gap:4px"><h1 style="font-size:1.5rem">' + (D.mode === 'series' ? '七番勝負' : gameById(D.single).name) + '</h1><p class="tag">' + sub + '</p></div>' + (D.done ? '' : '<button class="btn" id="home">やめる</button>') + '</header>';
+}
+function chooseHTML() {
+  var used = usedIds(), cur = {};
+  var rows = GAMES.map(function (g) {
+    var li = D.log.filter(function (l) { return l.id === g.id; })[0];
+    if (li) return '<div class="grow used"><div><b>' + g.name + '</b><span class="muted"> 済み</span></div><div class="gs"><b>' + li.score + '</b>点</div></div>';
+    var b = bestFor(g.id, D.hand);
+    return '<button class="grow" data-g="' + g.id + '" aria-label="' + g.name + 'で勝負。いまのままなら' + b.score + '点、平均は約' + AVG[g.id] + '点"><div><b>' + g.name + '</b><span class="muted">' + g.rule + '</span></div>' +
+      '<div class="gs"><span class="muted">いまのまま</span><b>' + b.score + '</b><span class="muted">平均 約' + AVG[g.id] + '</span></div></button>';
+  }).join('');
+  return dHead('第' + (D.round + 1) + '/7ラウンド　合計 ' + D.total + '点') +
+    '<section class="panel"><h2>配られた5枚</h2><div class="hand">' + D.hand.map(function (c) { return pc(c); }).join('') + '</div>' +
+    '<p class="muted">このカードで、どのゲームに挑む？ 各ゲームは1回ずつ。選んだあと、1回だけカードを交換できます。「平均」は、うまく交換したときのおおよその得点です。</p></section>' +
+    '<section class="panel"><h2>勝負するゲームを選ぶ</h2><div class="glist">' + rows + '</div></section>' + drawRulesHTML();
+}
+function discardHTML() {
+  var g = gameById(D.gameId), b = bestFor(D.gameId, D.hand), nOut = D.out.filter(Boolean).length;
+  var showRes = D.phase === 'result';
+  var res = showRes ? D.res : b;
+  var cards = D.hand.map(function (c, i) {
+    return pc(c, showRes ? { isNew: D.isNew[i], use: res.mask !== 31 && !!(res.mask & (1 << i)) } : { btn: i, out: D.out[i], use: b.mask !== 31 && !!(b.mask & (1 << i)) && !D.out[i] });
+  }).join('');
+  var info;
+  if (showRes) {
+    info = '<div class="muted">' + g.name + '　' + res.label + (res.swapped ? '（' + res.swapped + '枚交換）' : '（交換なし）') + '</div><div class="big">' + (D.mode === 'single' ? sgn(res.net) + '<small style="font-size:.45em"> チップ</small>' : res.score + '点') + '</div>' +
+      (D.mode === 'single' ? '<p class="muted">賭け ' + D.bet + ' × ' + res.mult + '倍 → 払い戻し ' + res.pay + '　所持チップ ' + chipsNow() + (res.newBest ? '　自己ベスト更新' : '') + '</p>' : '<p class="muted">このゲームの平均は約' + AVG[g.id] + '点' + (res.score >= AVG[g.id] ? '。平均以上！' : '。') + '</p>');
+  } else {
+    info = D.mode === 'single' ?
+      '<div class="muted">いまのまま</div><div class="big">' + b.label + '</div><p class="muted">払い戻し ×' + PK_MULT[Math.max(0, POKER_NAME.indexOf(b.label))] + '（賭け ' + D.bet + '）。交換したいカードをタップ。交換は1回だけです。</p>' :
+      '<div class="muted">いまのまま</div><div class="big">' + b.score + '点</div><p class="muted">' + b.label + '　（平均 約' + AVG[g.id] + '点）。交換したいカードをタップ。交換は1回だけです。</p>';
+  }
+  var top = D.mode === 'series' ? '第' + (D.round + 1) + '/7ラウンド　合計 ' + D.total + '点' : ('チップ ' + chipsNow() + (D.plays.length ? '　' + D.plays.length + '回　最高 ' + sgn(Math.max.apply(null, D.plays)) : ''));
+  var bar;
+  if (showRes) {
+    var last = D.mode === 'series' && D.round === 6;
+    bar = '<div class="bar"><div class="bar-in"><div class="bar-row"><span class="stat">' + (D.mode === 'series' ? '合計 <b>' + D.total + '</b>点' : 'チップ <b>' + chipsNow() + '</b>') + '</span><div class="bar-btns">' +
+      (D.mode === 'single' ? '<button class="btn" id="home">メニュー</button><button class="btn" id="rebet">賭け額変更</button>' : '') +
+      '<button class="btn primary" id="dnext">' + (D.mode === 'series' ? (last ? '結果を見る' : '次のラウンドへ') : 'もう一回' + (lastBetOf(D.single) ? '（' + lastBetOf(D.single) + '）' : '')) + '</button></div></div></div></div>';
+  } else {
+    bar = '<div class="bar"><div class="bar-in"><div class="bar-row"><span class="stat">交換 <b>' + nOut + '</b>枚</span><div class="bar-btns">' +
+      (D.mode === 'series' ? '<button class="btn" id="dback">ゲームを選び直す</button>' : '') +
+      '<button class="btn primary" id="dgo">' + (nOut ? nOut + '枚を交換して勝負' : 'このまま勝負') + '</button></div></div></div></div>';
+  }
+  return dHead(top) + '<section class="panel result"><h2>' + g.name + '</h2><p class="muted">' + g.rule + '</p><div class="hand" style="width:100%">' + cards + '</div>' + info + '</section>' + drawRulesHTML() + bar;
+}
+function seriesResultHTML() {
+  var rank = seriesRank(D.total), dateTxt = D.source === 'daily' ? todayStr() : 'ランダム';
+  var share = 'カードの広場 ' + dateTxt + ' 七番勝負 ' + D.total + '点 ランク' + rank + '\n' + D.log.map(function (l) { return gameById(l.id).short + ':' + l.score; }).join(' ');
+  var rows = D.log.map(function (l, r) {
+    return '<div class="rrow"><div class="line"><b>第' + (r + 1) + '：' + gameById(l.id).name + '</b><span>' + l.label + '　<b>' + l.score + '</b>点</span></div><div class="chips">' +
+      l.hand.map(function (c, i) { return chip(c, !!(l.mask & (1 << i))); }).join('') + '</div></div>';
+  }).join('');
+  return dHead('おつかれさま') + '<section class="panel result"><div class="muted">七番勝負　合計</div><div class="big">' + D.total + '点</div><div class="rank">ランク ' + rank + '</div>' +
+    '<p style="margin:6px 0"><b>+' + D.chipGain + ' チップ</b><span class="muted">　所持チップ ' + chipsNow() + '</span></p>' +
+    '<p class="muted">' + (D.newBest ? '自己ベスト更新　' : (D.prevBest ? '自己ベスト ' + Math.max(D.prevBest, D.total) + '点　' : '')) + 'ランクの基準は仮設定です（620点でS、560点でA、500点でB、440点でC）</p>' +
+    '<textarea class="sharebox" id="sharebox" readonly rows="3" aria-label="結果の共有用テキスト">' + share + '</textarea>' +
+    '<div class="actions"><button class="btn" id="copy">結果をコピー</button><button class="btn primary" id="sagain">もう一度</button><button class="btn" id="home">メニューに戻る</button></div>' +
+    '<h2 style="margin-top:6px">7ラウンドの記録</h2><div class="rows">' + rows + '</div></section>';
+}
+function drawHTML() {
+  if (D.done) return seriesResultHTML();
+  if (D.phase === 'choose') return chooseHTML();
+  return discardHTML();
+}
+function menuHTML() {
+  var sb = loadB('tefuda7s-best'), mb = loadB('tefuda7m2-best'), ch = chipsLoad();
+  var miniRow = function (g) { return '<button class="grow" data-sg="' + g.id + '"><div><b>' + g.name + '</b><span class="muted">' + g.rule + '</span></div><div class="gs">' + (mb[g.id] !== undefined ? '<span class="muted">最高</span><b>' + sgn(mb[g.id]) + '</b>' : '<span class="muted">未プレイ</span>') + '</div></button>'; };
+  var sTxt = (sb.daily || sb.free) ? '自己ベスト：' + (sb.daily ? '今日の勝負 ' + sb.daily + '点　' : '') + (sb.free ? 'ランダム ' + sb.free + '点' : '') : '';
+  return '<header style="display:grid;gap:8px"><h1>カードの広場</h1><p class="tag">遊びたいカードゲームを選んで、チップを増やそう。</p></header>' +
+    (AUD.hintShow() ? '<div class="audhint" role="note"><span>♪ 右上のボタンでBGMをオンにできます（6曲から選べます）</span><button id="hintx" aria-label="とじる">×</button></div>' : '') +
+    '<section class="panel"><h2>ミニゲーム集　<span class="tag">メインモード</span></h2><p>チップは、すべてのゲームで共通です。<b>稼ぐゲーム</b>は負けても減らず、<b>賭けるゲーム</b>では賭けたチップが増減します。</p>' +
+    '<p class="chipbar">所持チップ <b>' + ch.chips + '</b><span class="muted">　最高 ' + (ch.peak || ch.chips) + '</span></p>' +
+    '<h3 class="gh">チップを稼ぐ</h3><div class="glist">' + MINIS.filter(function (g) { return EARN[g.id]; }).map(miniRow).join('') + '</div>' +
+    '<h3 class="gh">チップを賭ける</h3><div class="glist">' + MINIS.filter(function (g) { return BETG[g.id]; }).map(miniRow).join('') + '</div>' +
+    '<button class="btn" id="chreset" style="margin-top:8px">' + (UI.cr ? '本当にリセットする？もう一度タップ' : 'チップを100にリセット') + '</button></section>' +
+    '<section class="panel"><h2>ショップ</h2><p>チップで、カードの裏柄・テーブルの色・カードの表を変えられます。</p><button class="btn" id="shopgo">ショップを見る</button></section>' +
+    '<section class="panel"><h2>おまけ</h2><p>クリアするとチップがもらえる、ふたつのゲームです。</p><button class="btn" id="extrago">七番勝負・目標点パズル</button></section>';
+}
+
+function extraHTML() {
+  var sb = loadB('tefuda7s-best');
+  var sTxt = (sb.daily || sb.free) ? '自己ベスト：' + (sb.daily ? '今日の勝負 ' + sb.daily + '点　' : '') + (sb.free ? 'ランダム ' + sb.free + '点' : '') : '';
+  return '<header style="display:grid;gap:8px"><h1>おまけ</h1><p class="tag">クリアするとチップがもらえます。負けても減りません。</p></header>' +
+    '<section class="panel"><h2>七番勝負</h2><p>7ラウンド。配られた5枚を見て、7つのゲームから1つ選んで挑みます。ゲームは1回ずつ。合計点を競います。ランクに応じてチップがもらえます（D 10 / C 25 / B 45 / A 70 / S 100）。</p>' +
+    '<div class="field"><span>配られるカード</span><div class="seg"><button data-source="daily" aria-pressed="' + (UI.source === 'daily') + '">今日の勝負<small>' + todayStr() + '</small></button><button data-source="free" aria-pressed="' + (UI.source === 'free') + '">ランダム<small>毎回ちがう</small></button></div></div>' +
+    '<button class="btn primary" id="sstart">七番勝負をはじめる</button>' + (sTxt ? '<p class="muted">' + sTxt + '</p>' : '') + '</section>' +
+    '<section class="panel"><h2>目標点パズル</h2><p>7組の手札（各7枚）を、7つのゲームの枠に当てはめる推理パズル。クリアするとチップがもらえます（入門10・ふつう20・達人30が基本、ランクで増減）。</p><button class="btn" id="pzgo">パズルを遊ぶ</button></section>' + drawRulesHTML() +
+    '<button class="btn" id="xhome" style="margin-top:8px">メニューに戻る</button>';
+}
+
+/* ================= ミニゲーム集の追加ゲーム ================= */
+var MINIS = [
+  { id: 'poker', name: 'ポーカー', rule: '5枚から1回だけ交換して役を作る', draw: true },
+  { id: 'bj21', name: 'ブラックジャック', rule: 'ディーラーと勝負。21に近づけて、超えない' },
+  { id: 'klon', name: 'ソリティア', rule: '定番の一人用。A〜Kを柄ごとに積み上げる（クロンダイク）' },
+  { id: 'free', name: 'フリーセル', rule: '全部表向き。空きマスを使って読み切るソリティア' },
+  { id: 'memory', name: '神経衰弱', rule: '同じ数字のペアを少ない手数で探す' },
+  { id: 'golf', name: 'ゴルフ', rule: '±1の数字をつないで手札を出し切る' },
+  { id: 'holdem', name: 'テキサスホールデム', rule: '配られた2枚でCPUと勝負。降りるか、賭けるか' },
+  { id: 'rummy', name: 'ジンラミー', rule: '同じ数とつながる数に分けて、余りを減らす' },
+  { id: 'hilo', name: 'ハイ&ロー', rule: '次の札が上か下かを当て続ける' },
+  { id: 'trick', name: 'ミニ・トリック', rule: 'CPUと5回のトリック勝負' },
+  { id: 'rich', name: '大富豪', rule: 'CPU3人と1回勝負。早く上がるほど高配当' },
+  { id: 'sevens', name: '七ならべ', rule: '7からつなげて、手札を出し切る' }
+];
+var Z = null;
+var PLAYS = {}, CH_KEY = 'tefuda7-chips';
+function lastBetOf(id) { var lb = UI.lastBet && UI.lastBet[id]; return (lb && chipsNow() >= lb) ? lb : 0; }
+var EARN = { klon: 1, free: 1, memory: 1, golf: 1, rummy: 1, sevens: 1 };
+var BETG = { poker: 1, bj21: 1, holdem: 1, hilo: 1, trick: 1, rich: 1 };
+var PK_MULT = [0, 1.1, 2.1, 2.9, 4.7, 7, 9.5, 24, 46];
+var HL_MULT = [0, 1.4, 1.8, 2.5, 3.2, 4.1, 5.4, 7, 8.8, 11.6, 15.2];
+var BETRULE = {
+  poker: '最後の5枚の役で払い戻しが決まります（賭け金に対する倍率）。役なし0 / ワンペア1.1（賭け金が戻る） / ツーペア2.1 / スリーカード2.9 / ストレート4.7 / フラッシュ7 / フルハウス9.5 / フォーカード24 / ストレートフラッシュ46。',
+  bj21: '勝ちは2.5倍、最初の2枚が21のブラックジャックは3.5倍、引き分けは賭け金が戻り、負けは0です。バーストせずに5枚引くと自動で勝ち（5カード・チャーリー）です。',
+  holdem: '賭け金が、ゲーム内の持ちチップ100に相当します。勝ち負けしたチップの割合が、賭け金に反映されます（全部取れば約2.4倍、全部失えば0。さらに全体に+20%のボーナス）。',
+  hilo: '連続で当てた回数に応じた倍率で、いつでも払い戻しを受け取れます：1回1.4倍 / 2回1.8倍 / 3回2.5倍 / 4回3.2倍 / 5回4.1倍 / 6回5.4倍 / 7回7倍 / 8回8.8倍 / 9回11.6倍 / 10回15.2倍。外すと0です。',
+  trick: '5勝で5倍、4勝で3倍、3勝で1.8倍。2勝以下は0です。',
+  rich: '上がった順位で払い戻しが決まります：1位3倍 / 2位1.5倍 / 3位0.5倍 / 4位0。あなたが上がった時点で順位が決まります。'
+};
+function chipsLoad() { var o = loadB(CH_KEY); if (typeof o.chips !== 'number') o = { chips: 100, peak: 100 }; return o; }
+function chipsNow() { return chipsLoad().chips; }
+function chipsAdd(n) { if (n > 0) sfx('coin'); else if (n < 0) sfx('bet'); var o = chipsLoad(); o.chips = Math.max(0, o.chips + n); o.peak = Math.max(o.peak || 100, o.chips); saveB(CH_KEY, o); return o; }
+function sgn(n) { return (n > 0 ? '+' : n < 0 ? '−' : '±') + Math.abs(n); }
+function betAgain(id) { var lb = lastBetOf(id); if (lb) { UI.betId = id; betStart(lb); } else betGate(id); }
+function betGate(id) { UI.screen = 'bet'; UI.betId = id; render(); window.scrollTo(0, 0); }
+function betStart(amt) {
+  var id = UI.betId, c = chipsNow();
+  if (amt > c || amt < 1) return;
+  UI.lastBet = UI.lastBet || {}; UI.lastBet[id] = amt;
+  chipsAdd(-amt);
+  if (id === 'poker') startSingle('poker', amt); else zStart(id, amt);
+}
+function betHTML() {
+  var m = minisById(UI.betId), c = chipsNow(), arr = [10, 25, 50].filter(function (a) { return a <= c; });
+  if (c >= 10 && arr.indexOf(c) < 0) arr.push(c);
+  var btns = arr.map(function (a) { return '<button class="btn' + (a === arr[arr.length - 1] && a === c ? '' : '') + '" data-betamt="' + a + '">' + (a === c && [10, 25, 50].indexOf(a) < 0 ? 'オールイン<br>' : '') + '<b>' + a + '</b></button>'; }).join('');
+  return '<header style="display:flex;gap:12px;align-items:center;justify-content:space-between"><div style="display:grid;gap:4px"><h1 style="font-size:1.5rem">' + m.name + '</h1><p class="tag">所持チップ ' + c + '</p></div><button class="btn" id="home">メニュー</button></header>' +
+    '<section class="panel"><h2>いくら賭ける？</h2><p class="muted">' + BETRULE[m.id] + '</p>' +
+    (c >= 10 ? '<div class="betrow" style="grid-template-columns:repeat(' + arr.length + ',minmax(0,1fr))">' + btns + '</div><p class="muted">賭けたチップは、途中でやめると戻りません。</p>' :
+      '<p><b>チップが足りません（10枚未満）。</b></p><p class="muted">メニューの「チップを稼ぐ」ゲームで増やしましょう。</p>') + '</section>';
+}
+var HL_TAB = [0, 10, 20, 35, 55, 80, 110, 145, 185, 230, 300];
+var RUM_A = 130, RUM_B = 2, RUM_BONUS = 30;
+var ZRULES = {
+  klon: '定番のクロンダイク（1枚めくり）です。場の7列の下に、赤と黒を交互にして K→Q→J…→A と降順に並べて移動できます（連なった札はまとめて動かせます）。空いた列にはKだけを置けます。Aから順に、同じ柄のカードをホーム（右上の4か所）へ積みます。山札をタップで1枚めくり、なくなったらタップで戻せます。ホームのカード1枚につき3点（全部積めば156点）。「もどす」で1手戻せます。ホームに積むだけで全部そろう状態になると、残りは自動で積まれます。',
+  free: '52枚すべてが表向きに8列に並びます。赤と黒を交互にして降順に重ねて移動できます（連なった札はまとめて動かせますが、空きマスと空き列の数で枚数が制限されます）。左上の4つの空きマスには、カードを1枚ずつ一時的に置けます。Aから順に同じ柄をホーム（右上の4か所）へ積みます。ほとんどの配りは、考えれば全部積めます。ホームのカード1枚につき3点（全部積めば156点）。「もどす」で1手戻せます。ホームに積むだけで全部そろう状態になると、残りは自動で積まれます。',
+  memory: '16枚（8組のペア）が伏せて並んでいます。2枚めくって、同じ数字ならペア成立で、そのカードは取れます。ちがう場合は、次にタップすると裏返ります。手数（2枚めくる1回が1手）が少ないほど高得点で、200点−手数×12点です。',
+  holdem: 'CPUと1対1で、1ゲームだけ勝負します。お互いに2枚の手札が配られ、場に5枚が順に開きます（フロップ3枚、ターン1枚、リバー1枚）。手札2枚と場の5枚から、いちばん強い5枚の役で勝負します。持ちチップは100ずつ、最初にお互い10を出します。各ラウンドで、あなたが先に「チェック」か、「半ポット」「ポット」「オールイン」のいずれかのベットを選びます。CPUがベットしたら「コール」か「フォールド（降りる）」、あなたのベットにCPUがレイズしたときも同じです。オールインでコールされたら、そのまま最後まで開いて勝負です。チップを賭けて勝負します。賭け金は、ゲーム内の持ちチップ100に相当し、勝ち負けしたチップの割合が反映されます（全部取れば約2.4倍、全部失えば0。さらに全体に+20%のボーナス）。「いまの役」が表示されます。',
+  golf: '手札7枚と場札1枚から始めます。場札と数字が1つ違いの手札を1枚ずつ出して、つなげていきます（AとKもつながる）。出せた枚数×12点、7枚すべて出すと+60点。出せるカードには枠が付きます。行き詰まったら、場札を引き直せます（2回まで）。',
+  pyramid: '12枚の札から、足して13になる2枚を取り除きます（A=1、J=11、Q=12、K=13）。Kは1枚だけで取れます。取った枚数×8点、全部取ると+24点。取れる組み合わせがなくなると終わります。',
+  rummy: '7枚が配られます。3枚まで1回だけ交換できます。「同じ数字3〜4枚」または「同じ柄の3枚以上の連番（Aは1のみ）」を作ると、そのカードは余りになりません。余りの数字の合計（A=1、絵札=10）が少ないほど高得点（130点−余り×2）で、最善の分け方は自動で選ばれます。',
+  hilo: '場の札より次の札が上か下かを当てます（A=1、K=13）。同じ数字は引き分けで、もう一度引きます。チップを賭けて、当て続けた回数に応じた倍率（1回1.4倍〜10回15倍）が増えます。外すと0です。いつでも「ここでやめる」で払い戻しを受け取れます（10回連続で自動確定）。',
+  bj21: 'ディーラーと1対1で勝負します。カードの数字を足して、21に近い方が勝ちです（絵札は10、Aは1か11の有利な方）。21を超えたら負けです。チップを賭けて勝負します。勝ちは2.5倍、最初の2枚が21（ブラックジャック）は3.5倍、引き分けは賭け金が戻り、負けは0です。バーストせずに5枚引くと、自動で勝ち（5カード・チャーリー）です。「ヒット」で1枚引き、「スタンド」で勝負します。ディーラーは17以上になるまで引きます。',
+  trick: '5枚ずつ配り、CPUと5回のトリックを争います。場に出ている柄に合うカードがあれば、必ずそれを出します。強い数字の方が勝ち（Aが最強）ですが、切り札（山札の次の1枚の柄）は他の柄に勝ちます。チップを賭けて勝負します。5勝で5倍、4勝で3倍、3勝で1.8倍、2勝以下は0です。',
+  rich: 'あなたとCPU3人の4人で、13枚ずつ配ります。順番に、場と同じ枚数で、より強いカードを出していきます（強さは 3 < 4 < … < K < A < 2）。同じ数字なら、2枚・3枚・4枚をまとめて出せます（自分の番で最初に出すときは、何枚でも好きな枚数）。出せない、または出したくないときはパスできます。全員がパスすると場が流れて、最後に出した人から始めます。8を出すと「8切り」で場が流れ、続けて出せます。同じ数字を4枚出すと「革命」で、強さが逆になります（もう一度で元に戻ります）。手札を早く出し切るほど高順位で、あなたが上がった時点で順位が決まります。賭け金に対して、1位3倍・2位1.5倍・3位0.5倍・4位は0です。',
+  sevens: 'あなたとCPU3人の4人で遊びます。各マークの7は、最初から場に出ています。残り48枚を12枚ずつ配り、順番に、場に出ているカードの隣の数字（6と8、5と9…）を1枚ずつ出していきます（AとKはつながりません）。出せるカードがない時だけ、パスします。パスは3回まで、4回目で失格になり、残りの手札は全部場に出されます。いちばん早く手札を出し切ると1位です。1位90点・2位60点・3位36点・4位15点・失格0点で、点数の1/3がチップになります。'
+};
+function minisById(id) { return MINIS.filter(function (m) { return m.id === id; })[0]; }
+function adj(a, b) { var d = Math.abs(a - b); return d === 1 || d === 12; }
+function zAvg() { return Z.plays.length ? Math.round(Z.plays.reduce(function (x, y) { return x + y; }, 0) / Z.plays.length) : 0; }
+
+function rumBest(cs) {
+  var n = cs.length, val = cs.map(function (c) { return Math.min(c.r, 10); }), melds = [], m, i;
+  for (m = 1; m < (1 << n); m++) {
+    var s = [];
+    for (i = 0; i < n; i++) if (m & (1 << i)) s.push(cs[i]);
+    if (s.length < 3) continue;
+    var same = s.every(function (c) { return c.r === s[0].r; }), run = false;
+    if (s.every(function (c) { return c.s === s[0].s; })) {
+      var r = s.map(function (c) { return c.r; }).sort(function (a, b) { return a - b; });
+      run = r.every(function (x, k) { return k === 0 || x === r[k - 1] + 1; });
+    }
+    if (same || run) melds.push(m);
+  }
+  var memo = {};
+  function f(mask) {
+    if (!mask) return { d: 0, g: [] };
+    if (memo[mask]) return memo[mask];
+    var i = 0; while (!(mask & (1 << i))) i++;
+    var b0 = f(mask & ~(1 << i)), best = { d: b0.d + val[i], g: b0.g };
+    melds.forEach(function (mm) { if ((mm & (1 << i)) && (mm & mask) === mm) { var r = f(mask & ~mm); if (r.d < best.d) best = { d: r.d, g: r.g.concat([mm]) }; } });
+    memo[mask] = best; return best;
+  }
+  var r = f((1 << n) - 1);
+  return { dead: r.d, melds: r.g };
+}
+function rumScore(dead) { return Math.max(0, RUM_A - RUM_B * dead) + (dead === 0 ? RUM_BONUS : 0); }
+function bjTot(cs) {
+  var sum = 0, ace = false;
+  cs.forEach(function (c) { sum += Math.min(c.r, 10); if (c.r === 1) ace = true; });
+  return (ace && sum + 10 <= 21) ? sum + 10 : sum;
+}
+function bjEnd(win, note) { Z.reveal = true; zFinish(win === 2 ? 150 : win === 1 ? 100 : win === 0 ? 50 : 0, note); }
+function bjStand() {
+  Z.reveal = true;
+  while (bjTot(Z.dl) < 17) Z.dl.push(Z.deck[Z.ptr++]);
+  var p = bjTot(Z.pl), d = bjTot(Z.dl);
+  if (d > 21) bjEnd(1, 'ディーラーがバースト（' + d + '）。あなたの勝ち');
+  else if (p > d) bjEnd(1, 'あなた' + p + ' 対 ディーラー' + d + '。あなたの勝ち');
+  else if (p === d) bjEnd(0, 'あなた' + p + ' 対 ディーラー' + d + '。引き分け');
+  else bjEnd(-1, 'あなた' + p + ' 対 ディーラー' + d + '。あなたの負け');
+}
+function tstr(c) { return c.r === 1 ? 14 : c.r; }
+function followerWins(led, f, trump) {
+  if (f.s === trump && led.s !== trump) return true;
+  return f.s === led.s && tstr(f) > tstr(led);
+}
+function trickLegal(hand, led) {
+  var all = [], suited = [];
+  hand.forEach(function (c, i) { if (c) { all.push(i); if (led && c.s === led.s) suited.push(i); } });
+  return suited.length ? suited : all;
+}
+function cpuPick(led) {
+  var legal = trickLegal(Z.c, led), trump = Z.trump, best = -1, bestK = 1e9;
+  var cost = function (c) { return (c.s === trump ? 100 : 0) + tstr(c); };
+  if (!led) {
+    var nt = legal.filter(function (i) { return Z.c[i].s !== trump; });
+    if (nt.length) { nt.forEach(function (i) { var k = -tstr(Z.c[i]); if (k < bestK) { bestK = k; best = i; } }); return best; }
+  } else {
+    var win = legal.filter(function (i) { return followerWins(led, Z.c[i], trump); });
+    if (win.length) legal = win;
+  }
+  legal.forEach(function (i) { var k = cost(Z.c[i]); if (k < bestK) { bestK = k; best = i; } });
+  return best;
+}
+
+/* ---- ソリティア（クロンダイク） ---- */
+function kMargin(n, prevUp) {
+  var strip = prevUp ? Math.max(0.3, Math.min(0.52, 0.52 - 0.022 * (n - 9))) : 0.26;
+  return (-(1.4 - strip) * 100).toFixed(1) + '%';
+}
+function kSnap() { Z.undo.push(JSON.stringify(Z.k)); if (Z.undo.length > 60) Z.undo.shift(); }
+function kCount() { return Z.k.found.reduce(function (a, f) { return a + f.length; }, 0); }
+function kSelCards() {
+  var s = Z.sel; if (!s) return [];
+  if (s.from === 'w') return Z.k.waste.length ? [Z.k.waste[Z.k.waste.length - 1]] : [];
+  return Z.k.tab[s.col].slice(s.idx);
+}
+function kRemoveSel() {
+  var s = Z.sel;
+  if (s.from === 'w') Z.k.waste.pop();
+  else { var c = Z.k.tab[s.col]; c.splice(s.idx); if (c.length) c[c.length - 1].up = true; }
+}
+function kToFound() {
+  var cs = kSelCards(); if (cs.length !== 1) return false;
+  var c = cs[0], f = Z.k.found[c.s];
+  if (c.r !== f.length + 1) return false;
+  kSnap(); kRemoveSel(); f.push({ r: c.r, s: c.s }); Z.sel = null;
+  if (kCount() === 52) zFinish(156, '全部のカードをホームに積みました');
+  return true;
+}
+function kToCol(col) {
+  var cs = kSelCards(); if (!cs.length) return false;
+  if (Z.sel.from === 't' && Z.sel.col === col) return false;
+  var dest = Z.k.tab[col], first = cs[0], ok;
+  if (!dest.length) ok = first.r === 13;
+  else { var t = dest[dest.length - 1]; ok = t.up && red(t) !== red(first) && t.r === first.r + 1; }
+  if (!ok) return false;
+  kSnap(); kRemoveSel(); cs.forEach(function (c) { dest.push({ r: c.r, s: c.s, up: true }); }); Z.sel = null;
+  return true;
+}
+function kTap(key) {
+  if (Z.auto) return;
+  if (Z.id === 'free') return fcTap(key);
+  if (Z.done) return;
+  var K = Z.k;
+  if (key === 'stock') {
+    kSnap();
+    if (K.stock.length) K.waste.push(K.stock.pop());
+    else if (K.waste.length) { K.stock = K.waste.reverse(); K.waste = []; }
+    else Z.undo.pop();
+    Z.sel = null; return;
+  }
+  if (key === 'w') {
+    if (!K.waste.length) return;
+    if (Z.sel && Z.sel.from === 'w') { if (!kToFound()) Z.sel = null; } else Z.sel = { from: 'w' };
+    return;
+  }
+  if (key[0] === 'f') { if (Z.sel) kToFound(); return; }
+  if (key[0] === 'e') { if (Z.sel) kToCol(+key.slice(1)); return; }
+  var p = key.slice(1).split(':'), col = +p[0], idx = +p[1];
+  var same = Z.sel && Z.sel.from === 't' && Z.sel.col === col && Z.sel.idx === idx;
+  if (Z.sel && !same && kToCol(col)) return;
+  if (same) { if (idx === K.tab[col].length - 1 && kToFound()) return; Z.sel = null; return; }
+  if (K.tab[col][idx].up) Z.sel = { from: 't', col: col, idx: idx };
+}
+function kcl(c, key, extra) {
+  return '<button class="kc s' + c.s + (red(c) ? ' red' : '') + (extra || '') + '" data-kz="' + key + '" aria-label="' + SUITNAME[c.s] + 'の' + RANKNAME[c.r] + (extra && extra.indexOf('sel') >= 0 ? '、選択中' : '') + '">' + RANKNAME[c.r] + SUITS[c.s] + '</button>';
+}
+function kBody() {
+  var K = Z.k, h = '', s, col, i;
+  var top = '<button class="kc down" data-kz="stock" aria-label="' + (K.stock.length ? '山札。タップで1枚めくる。残り' + K.stock.length + '枚' : '山札が空です。捨て札を山札に戻す') + '">' + (K.stock.length ? '' : '↺') + '</button>';
+  top += K.waste.length ? kcl(K.waste[K.waste.length - 1], 'w', Z.sel && Z.sel.from === 'w' ? ' sel' : '') : '<div class="kc slot"></div>';
+  top += '<div></div>';
+  for (s = 0; s < 4; s++) { var f = K.found[s]; top += f.length ? kcl(f[f.length - 1], 'f' + s) : '<button class="kc slot" data-kz="f' + s + '" aria-label="' + SUITNAME[s] + 'のホーム">' + SUITS[s] + '</button>'; }
+  h = '<div class="kl">' + top + '</div><div class="kl" style="margin-top:6px">';
+  for (col = 0; col < 7; col++) {
+    var cards = K.tab[col], inner = '';
+    if (!cards.length) inner = '<button class="kc slot" data-kz="e' + col + '" aria-label="空の列">K</button>';
+    for (i = 0; i < cards.length; i++) {
+      var c = cards[i], mt = i === 0 ? '' : ' style="margin-top:' + kMargin(cards.length, cards[i - 1].up) + '"';
+      if (!c.up) inner += '<div class="kc down"' + mt + ' role="img" aria-label="伏せたカード"></div>';
+      else {
+        var sel = Z.sel && Z.sel.from === 't' && Z.sel.col === col && i >= Z.sel.idx;
+        inner += kcl(c, 'c' + col + ':' + i, sel ? ' sel' : '').replace('<button', '<button' + mt);
+      }
+    }
+    h += '<div class="kcol">' + inner + '</div>';
+  }
+  h += '</div><p class="muted">' + (Z.auto ? '<b style="color:var(--accent)">' + Z.msg + '</b>' : Z.sel ? '移動先をタップ。もう一度タップするとホームへ（置ければ）。' : 'カードをタップして選び、移動先をタップ。山札をタップで1枚めくります。') + '</p>';
+  return h;
+}
+
+/* ---- フリーセル ---- */
+function fcSelCards() {
+  var s = Z.sel; if (!s) return [];
+  if (s.from === 'f') return Z.k.fc[s.i] ? [Z.k.fc[s.i]] : [];
+  return Z.k.tab[s.col].slice(s.idx);
+}
+function fcRemoveSel() { var s = Z.sel; if (s.from === 'f') Z.k.fc[s.i] = null; else Z.k.tab[s.col].splice(s.idx); }
+function fcChainOk(cs) { for (var i = 1; i < cs.length; i++) if (!(cs[i].r === cs[i - 1].r - 1 && red(cs[i]) !== red(cs[i - 1]))) return false; return true; }
+function fcMaxMove(toEmpty) {
+  var free = Z.k.fc.filter(function (c) { return !c; }).length;
+  var empties = Z.k.tab.filter(function (c) { return !c.length; }).length - (toEmpty ? 1 : 0);
+  return (free + 1) * Math.pow(2, Math.max(0, empties));
+}
+function fcToFound() {
+  var cs = fcSelCards(); if (cs.length !== 1) return false;
+  var c = cs[0], f = Z.k.found[c.s];
+  if (c.r !== f.length + 1) return false;
+  kSnap(); fcRemoveSel(); f.push({ r: c.r, s: c.s }); Z.sel = null;
+  if (kCount() === 52) zFinish(156, '全部のカードをホームに積みました');
+  return true;
+}
+function fcToCol(col) {
+  var cs = fcSelCards(); if (!cs.length) return false;
+  if (Z.sel.from === 't' && Z.sel.col === col) return false;
+  if (!fcChainOk(cs)) return false;
+  var dest = Z.k.tab[col], toEmpty = !dest.length;
+  if (!toEmpty) { var t = dest[dest.length - 1]; if (!(t.r === cs[0].r + 1 && red(t) !== red(cs[0]))) { Z.why = 'rule'; return false; } }
+  var mx = fcMaxMove(toEmpty);
+  if (cs.length > mx) {
+    Z.why = 'many';
+    Z.msg = '一度に動かせるのは' + mx + '枚までです（空きマスと空き列の数で決まります）。選んだのは' + cs.length + '枚です。空きマスにカードを置いて空けると、動かせる枚数が増えます。';
+    return false;
+  }
+  kSnap(); fcRemoveSel(); cs.forEach(function (c) { dest.push({ r: c.r, s: c.s }); }); Z.sel = null;
+  return true;
+}
+function fcToCell(i) {
+  var cs = fcSelCards(); if (cs.length !== 1 || Z.k.fc[i]) return false;
+  kSnap(); fcRemoveSel(); Z.k.fc[i] = { r: cs[0].r, s: cs[0].s }; Z.sel = null; return true;
+}
+function fcTap(key) {
+  if (Z.done) return;
+  var K = Z.k; Z.msg = ''; Z.why = '';
+  if (key[0] === 'h') { if (Z.sel && !fcToFound()) Z.msg = 'ホームには、同じ柄のAから順に1枚ずつ積めます。'; return; }
+  if (key[0] === 'g') {
+    var i = +key.slice(1), card = K.fc[i];
+    if (Z.sel) {
+      if (Z.sel.from === 'f' && Z.sel.i === i) { if (!fcToFound()) Z.sel = null; return; }
+      if (!card) { fcToCell(i); return; }
+    }
+    if (card) Z.sel = { from: 'f', i: i };
+    return;
+  }
+  if (key[0] === 'e') { if (Z.sel) fcToCol(+key.slice(1)); return; }
+  var p = key.slice(1).split(':'), col = +p[0], idx = +p[1];
+  var same = Z.sel && Z.sel.from === 't' && Z.sel.col === col && Z.sel.idx === idx;
+  if (Z.sel && !same && fcToCol(col)) return;
+  if (same) { if (idx === K.tab[col].length - 1 && fcToFound()) return; Z.sel = null; return; }
+  if (Z.why === 'many') return;
+  if (fcChainOk(K.tab[col].slice(idx))) Z.sel = { from: 't', col: col, idx: idx };
+  else if (Z.sel) Z.msg = 'そこには置けません。赤と黒を交互に、1つ大きい数字の上にだけ置けます。';
+  else Z.msg = 'そのカードは単独では動かせません。赤黒が交互に連なった部分だけ選べます。';
+}
+function fcBody() {
+  var K = Z.k, s, col, i, top = '';
+  for (s = 0; s < 4; s++) top += K.fc[s] ? kcl(K.fc[s], 'g' + s, Z.sel && Z.sel.from === 'f' && Z.sel.i === s ? ' sel' : '') : '<button class="kc slot" data-kz="g' + s + '" aria-label="空きマス">□</button>';
+  for (s = 0; s < 4; s++) { var f = K.found[s]; top += f.length ? kcl(f[f.length - 1], 'h' + s) : '<button class="kc slot" data-kz="h' + s + '" aria-label="' + SUITNAME[s] + 'のホーム">' + SUITS[s] + '</button>'; }
+  var h = '<div class="kl k8">' + top + '</div><div class="kl k8" style="margin-top:6px">';
+  for (col = 0; col < 8; col++) {
+    var cards = K.tab[col], inner = '';
+    if (!cards.length) inner = '<button class="kc slot" data-kz="e' + col + '" aria-label="空の列">□</button>';
+    for (i = 0; i < cards.length; i++) {
+      var sel = Z.sel && Z.sel.from === 't' && Z.sel.col === col && i >= Z.sel.idx;
+      inner += kcl(cards[i], 'c' + col + ':' + i, sel ? ' sel' : '').replace('<button', '<button' + (i ? ' style="margin-top:' + kMargin(cards.length, true) + '"' : ''));
+    }
+    h += '<div class="kcol">' + inner + '</div>';
+  }
+  return h + '</div><p class="muted">' + (Z.msg ? '<b style="color:var(--accent)">' + Z.msg + '</b><br>' : '') + (Z.sel ? '移動先をタップ（空きマス・列・ホーム）。もう一度タップするとホームへ。' : '左上の4マスは一時置き場、右上の4マスがホームです。カードをタップして選び、移動先をタップ。') + '<br>いま一度に動かせるのは最大' + fcMaxMove(false) + '枚（空き列へは' + fcMaxMove(true) + '枚）。</p>';
+}
+function memScore(a) { return Math.max(0, 200 - 12 * a); }
+function memBody() {
+  var cards = Z.mc.map(function (c, i) {
+    if (Z.ms[i] === 0) return '<button class="pc back" data-z="' + i + '" aria-label="伏せたカード、' + (i + 1) + '番目"></button>';
+    return pc(c, { use: Z.ms[i] === 2 });
+  });
+  return '<div class="hand h4">' + cards.join('') + '</div><p class="muted">' + (Z.msg || '同じ数字のペアを探します。2枚めくって、同じ数字なら取れます。') + '</p>';
+}
+
+/* ---- テキサスホールデム（CPU対戦） ---- */
+var HO_M0 = -0.03, HO_M1 = 0.03, HO_U = [10, 10, 20, 20], HO_ST = ['プリフロップ', 'フロップ', 'ターン', 'リバー'], HO_SHOW = [0, 3, 4, 5];
+function ev5(cs) {
+  var r = cs.map(function (c) { return c.r === 1 ? 14 : c.r; }).sort(function (a, b) { return b - a; });
+  var flush = cs.every(function (c) { return c.s === cs[0].s; }), cnt = {};
+  r.forEach(function (x) { cnt[x] = (cnt[x] || 0) + 1; });
+  var g = Object.keys(cnt).map(function (k) { return [cnt[k], +k]; }).sort(function (a, b) { return b[0] - a[0] || b[1] - a[1]; });
+  var uniq = g.length === 5, high = r[0], straight = false;
+  if (uniq && r[0] - r[4] === 4) straight = true;
+  else if (uniq && r.join() === '14,5,4,3,2') { straight = true; high = 5; }
+  var tb = g.map(function (x) { return x[1]; });
+  if (straight && flush) return [8, high];
+  if (g[0][0] === 4) return [7].concat(tb);
+  if (g[0][0] === 3 && g[1][0] === 2) return [6].concat(tb);
+  if (flush) return [5].concat(r);
+  if (straight) return [4, high];
+  if (g[0][0] === 3) return [3].concat(tb);
+  if (g[0][0] === 2 && g[1][0] === 2) return [2].concat(tb);
+  if (g[0][0] === 2) return [1].concat(tb);
+  return [0].concat(r);
+}
+function cmpHand(a, b) { for (var i = 0; i < Math.max(a.length, b.length); i++) { var d = (a[i] || 0) - (b[i] || 0); if (d) return d; } return 0; }
+function bestOf(cs) {
+  var n = cs.length, best = null, a, b, c, d, e;
+  if (n === 5) return ev5(cs);
+  for (a = 0; a < n; a++) for (b = a + 1; b < n; b++) for (c = b + 1; c < n; c++) for (d = c + 1; d < n; d++) for (e = d + 1; e < n; e++) {
+    var v = ev5([cs[a], cs[b], cs[c], cs[d], cs[e]]);
+    if (!best || cmpHand(v, best) > 0) best = v;
+  }
+  return best;
+}
+function hoEquity(hole, board, N) {
+  var known = hole.concat(board), avail = newDeck().filter(function (c) { return !known.some(function (k) { return k.r === c.r && k.s === c.s; }); });
+  var need = 2 + (5 - board.length), win = 0, t, k;
+  for (t = 0; t < N; t++) {
+    for (k = 0; k < need; k++) { var j = k + Math.floor(Math.random() * (avail.length - k)), tmp = avail[k]; avail[k] = avail[j]; avail[j] = tmp; }
+    var opp = [avail[0], avail[1]], full = board.concat(avail.slice(2, need));
+    var cv = cmpHand(bestOf(hole.concat(full)), bestOf(opp.concat(full)));
+    win += cv > 0 ? 1 : cv === 0 ? 0.5 : 0;
+  }
+  return win / N;
+}
+function hoShown() { return Z.over === 'show' ? 5 : HO_SHOW[Z.st]; }
+function hoEnd(res, how) {
+  var net = res === 'win' ? Z.inC : res === 'lose' ? -Z.inP : 0;
+  Z.phase = 'over'; Z.reveal = true;
+  Z.net = net;
+  zFinish(Math.max(0, Math.round(60 + net * 0.6)), how + '（賭け金の' + (net > 0 ? '+' : '') + net + '%）');
+}
+function hoShowdown() {
+  Z.over = 'show';
+  var pv = bestOf(Z.me.concat(Z.bd)), cv = bestOf(Z.cp.concat(Z.bd)), c = cmpHand(pv, cv);
+  var pn = POKER_NAME[pv[0]], cn = POKER_NAME[cv[0]];
+  Z.msg = 'あなた：' + pn + '　CPU：' + cn;
+  if (c > 0) hoEnd('win', pn + 'で勝ち'); else if (c < 0) hoEnd('lose', 'CPUの' + cn + 'に負け'); else hoEnd('tie', '引き分け（' + pn + '）');
+}
+function hoNext() {
+  if (Z.st === 3) { hoShowdown(); return; }
+  Z.st++; Z.phase = 'act'; Z.facing = 0;
+}
+function hoR5(x) { return Math.max(5, Math.round(x / 5) * 5); }
+function hoEff() { return 100 - Z.inP; }
+function hoSizes() {
+  var pot = Z.inP + Z.inC, eff = hoEff(), out = [], h = hoR5(pot / 2), p = hoR5(pot);
+  if (h < eff) out.push({ amt: h, label: '半ポット' });
+  if (p < eff && p !== h) out.push({ amt: p, label: 'ポット' });
+  out.push({ amt: eff, label: 'オールイン' });
+  return out;
+}
+function hoAfter() {
+  if (Z.inP >= 100) { Z.st = 3; hoShowdown(); return; }
+  hoNext();
+}
+function hoReplaying() { return Z.id === 'holdem' && !!Z.hq && Z.hq.length > 0 && Z.hqi < Z.hq.length; }
+function hoSkip() { if (Z.hqt) clearTimeout(Z.hqt); Z.hq = []; Z.hqi = 0; sfxRelease(true); }
+function hoSet(st0, sh0, pot0, label, se, sp) { Z.hqe = { st: st0, sh: sh0, pot0: pot0, pot1: Z.inP + Z.inC, label: label, se: se, sp: sp }; }
+function hoQFin() {
+  var e = Z.hqe; Z.hqe = null;
+  if (!e || typeof setTimeout !== 'function') { Z.hq = []; Z.hqi = 0; sfxRelease(true); return; }
+  Z.hq = [{ st: e.st, sh: e.sh, pot: e.pot0, bubble: '考え中…', sp: false }, { st: e.st, sh: e.sh, pot: e.pot1, bubble: e.label, se: e.se, sp: e.sp }];
+  Z.hqi = 0; var zz = Z;
+  Z.hqt = setTimeout(function () { hoStep(zz); }, 650);
+}
+function hoStep(zz) {
+  if (Z !== zz || UI.screen !== 'mini' || !hoReplaying()) { sfxRelease(false); return; }
+  Z.hqi++;
+  if (Z.hqi >= Z.hq.length) { Z.hq = []; Z.hqi = 0; sfxRelease(true); render(); return; }
+  var e = Z.hq[Z.hqi]; if (e.se) sfxNow(e.se);
+  render(); Z.hqt = setTimeout(function () { hoStep(zz); }, e.sp ? 950 : 800);
+}
+function hoAction(a, amt) {
+  if (hoReplaying()) return;
+  UI.sfxHold = true;
+  try { hoAct(a, amt); } finally { hoQFin(); }
+}
+function hoAct(a, amt) {
+  var st0 = Z.st, sh0 = HO_SHOW[Z.st], pot0;
+  var board = Z.bd.slice(0, HO_SHOW[Z.st]), e, eff = hoEff(), pot = Z.inP + Z.inC;
+  if (a === 'zfold') { hoEnd('lose', 'フォールド'); return; }
+  if (a === 'zcall') { Z.inP += Z.facing; Z.facing = 0; Z.msg = 'コールしました。'; hoAfter(); return; }
+  e = hoEquity(Z.cp, board, 120) + (Math.random() - 0.5) * 0.14;
+  if (a === 'zchk') {
+    var bet = 0;
+    if (e > 0.7 && Math.random() < 0.85) bet = pot;
+    else if (e > 0.55 && Math.random() < 0.65) bet = pot / 2;
+    else if (e < 0.3 && Math.random() < 0.15) bet = pot / 2;
+    if (bet) { bet = Math.min(eff, hoR5(bet)); Z.inC += bet; Z.facing = bet; Z.phase = 'facing'; Z.msg = 'CPUが' + bet + 'ベットしました。'; hoSet(st0, sh0, pot, 'ベット ' + bet, 'bet', false); }
+    else { Z.msg = 'CPUもチェックしました。'; hoSet(st0, sh0, pot, 'チェック', 'tap', false); hoNext(); }
+    return;
+  }
+  if (a === 'zbet') {
+    var b = Math.min(amt, eff); Z.inP += b; pot0 = Z.inP + Z.inC;
+    var P = Z.inP + Z.inC, need = b / (P + b), margin = HO_M0 + HO_M1 * (b / P);
+    if (e > 0.82 && Math.random() < 0.6 && eff - b >= 5) {
+      var r = Math.min(eff - b, hoR5(P + b)); Z.inC += b + r; Z.facing = r; Z.phase = 'facing';
+      Z.msg = 'CPUがレイズしました（あと' + r + '）。'; hoSet(st0, sh0, pot0, 'レイズ ' + r, 'revo', true);
+    } else if (e > need + margin || (e > 0.25 && Math.random() < 0.05)) {
+      Z.inC += b; Z.msg = 'CPUがコールしました。'; hoSet(st0, sh0, pot0, 'コール', 'coin', false); hoAfter();
+    } else { Z.msg = 'CPUがフォールドしました。'; hoSet(st0, sh0, pot0, 'フォールド！', 'slash', true); hoEnd('win', 'CPUがフォールド'); }
+  }
+}
+function hoBody() {
+  var v = hoReplaying() ? Z.hq[Z.hqi] : null, sh = v ? v.sh : hoShown(), i, bc = [];
+  for (i = 0; i < 5; i++) bc.push(i < sh ? pc(Z.bd[i]) : '<div class="pc blank"></div>');
+  var cp = Z.reveal && !v ? Z.cp.map(function (c) { return pc(c); }) : ['<div class="pc back"></div>', '<div class="pc back"></div>'];
+  var avail = Z.me.concat(Z.bd.slice(0, sh)), hint = '';
+  if (avail.length >= 5) hint = '　いまの役：<b>' + POKER_NAME[bestOf(avail)[0]] + '</b>';
+  var bets = '';
+  if (Z.phase === 'act' && !v) {
+    var sz = hoSizes();
+    bets = '<div class="betrow" style="grid-template-columns:repeat(' + sz.length + ',minmax(0,1fr))">' + sz.map(function (x) { return '<button class="btn" data-bet="' + x.amt + '">' + x.label + '<br><b>' + x.amt + '</b></button>'; }).join('') + '</div>';
+  }
+  var stLabel = v ? HO_ST[v.st] : (Z.over === 'show' || Z.phase === 'over' ? '勝負あり' : HO_ST[Z.st]);
+  return '<p class="muted">CPUの手札' + (v ? '　<span class="hobub' + (v.sp ? ' sp' : '') + '">' + v.bubble + '</span>' : '') + '</p><div class="hand h2' + (v ? ' cpuact' : '') + '">' + cp.join('') + '</div>' +
+    '<p class="muted">場のカード（' + stLabel + '）　ポット <b>' + (v ? v.pot : Z.inP + Z.inC) + '</b></p>' + zRow(bc) +
+    '<p class="muted">あなたの手札' + hint + '</p><div class="hand h2">' + Z.me.map(function (c) { return pc(c); }).join('') + '</div>' +
+    '<p class="muted">' + (!v && Z.msg ? '<b style="color:var(--accent)">' + Z.msg + '</b><br>' : '') + (v ? '' : Z.phase === 'facing' ? 'ベットに応じるか、降りるかを選びます。' : Z.phase === 'act' ? 'カードに自信があれば賭け、弱ければチェックで様子見。賭ける額は選べます。' : '') + '</p>' + bets;
+}
+
+function zStart(id, bet) {
+  Z = { id: id, seed: 'z-' + Math.random().toString(36).slice(2), n: 0, plays: PLAYS[id] || (PLAYS[id] = []), bet: bet || 0 };
+  zDeal(); UI.screen = 'mini'; render(); window.scrollTo(0, 0);
+}
+function zDeal() {
+  var deck = shuffle(newDeck(), mulberry32(hashStr(Z.seed + '#' + Z.n))), id = Z.id, i;
+  Z.deck = deck; Z.done = false; Z.auto = false; Z.score = 0; Z.note = ''; Z.msg = '';
+  if (id === 'golf') { Z.hand = deck.slice(0, 7); Z.top = deck[7]; Z.ptr = 8; Z.redraw = 2; Z.played = 0; }
+  else if (id === 'pyramid') { Z.cards = deck.slice(0, 12); Z.gone = []; for (i = 0; i < 12; i++) Z.gone.push(false); Z.sel = -1; }
+  else if (id === 'rummy') { Z.hand = sortHand(deck.slice(0, 7)); Z.out = [false, false, false, false, false, false, false]; Z.isNew = Z.out.slice(); Z.phase = 'exchange'; }
+  else if (id === 'free') {
+    var ftab = [[], [], [], [], [], [], [], []], fi;
+    for (fi = 0; fi < 52; fi++) ftab[fi % 8].push({ r: deck[fi].r, s: deck[fi].s });
+    Z.k = { tab: ftab, fc: [null, null, null, null], found: [[], [], [], []] }; Z.sel = null; Z.undo = [];
+  }
+  else if (id === 'memory') {
+    var mr = mulberry32(hashStr(Z.seed + '#m' + Z.n)), ranks = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13], mr).slice(0, 8), mc = [];
+    ranks.forEach(function (rk) { shuffle([0, 1, 2, 3], mr).slice(0, 2).forEach(function (st) { mc.push({ r: rk, s: st }); }); });
+    Z.mc = shuffle(mc, mr); Z.ms = []; for (i = 0; i < 16; i++) Z.ms.push(0); Z.mopen = []; Z.att = 0; Z.pairs = 0;
+  }
+  else if (id === 'holdem') {
+    Z.me = [deck[0], deck[2]]; Z.cp = [deck[1], deck[3]]; Z.bd = deck.slice(4, 9);
+    if (Z.hqt) clearTimeout(Z.hqt); Z.hq = []; Z.hqi = 0; Z.hqe = null; sfxRelease(false);
+    Z.st = 0; Z.inP = 10; Z.inC = 10; Z.facing = 0; Z.phase = 'act'; Z.reveal = false; Z.over = '';
+  }
+  else if (id === 'klon') {
+    var tab = [], p = 0, cl, r;
+    for (cl = 0; cl < 7; cl++) { tab.push([]); for (r = 0; r <= cl; r++) { var cd = deck[p++]; tab[cl].push({ r: cd.r, s: cd.s, up: r === cl }); } }
+    Z.k = { tab: tab, stock: deck.slice(p), waste: [], found: [[], [], [], []] }; Z.sel = null; Z.undo = [];
+  }
+  else if (id === 'bj21') {
+    Z.pl = [deck[0], deck[2]]; Z.dl = [deck[1], deck[3]]; Z.ptr = 4; Z.reveal = false;
+    var pn = bjTot(Z.pl) === 21, dn = bjTot(Z.dl) === 21;
+    if (pn && dn) bjEnd(0, 'どちらもブラックジャック。引き分け');
+    else if (pn) bjEnd(2, 'ブラックジャック！');
+    else if (dn) bjEnd(-1, 'ディーラーがブラックジャック。あなたの負け');
+  }
+  else if (id === 'hilo') { Z.hlCash = false; Z.cur = deck[0]; Z.ptr = 1; Z.streak = 0; Z.seen = [deck[0]]; }
+  else if (id === 'trick') { Z.p = sortHand(deck.slice(0, 5)); Z.c = deck.slice(5, 10); Z.trump = deck[10].s; Z.trumpCard = deck[10]; Z.phase = 'lead'; Z.t = 0; Z.pw = 0; Z.cw = 0; Z.pcard = null; Z.ccard = null; Z.hist = []; }
+  else if (id === 'rich') rDealGame(deck);
+  else if (id === 'sevens') sDealGame(deck);
+}
+function zSettle() {
+  var id = Z.id, mult = 0, g;
+  if (EARN[id]) { g = Math.round(Z.score / 3); chipsAdd(g); Z.pay = 0; return g; }
+  if (id === 'bj21') mult = Z.score === 150 ? 3.5 : Z.score === 100 ? 2.5 : Z.score === 50 ? 1 : 0;
+  else if (id === 'holdem') mult = Math.max(0, (1 + Z.net / 100) * 1.2);
+  else if (id === 'hilo') mult = Z.hlCash ? HL_MULT[Z.streak] : 0;
+  else if (id === 'trick') mult = Z.pw >= 5 ? 5 : Z.pw === 4 ? 3 : Z.pw === 3 ? 1.8 : 0;
+  else if (id === 'rich') mult = RICH_MULT[Z.rrank - 1] || 0;
+  Z.pay = Math.round(Z.bet * mult); chipsAdd(Z.pay);
+  if (Z.pay > Z.bet) sfx('win'); else if (Z.pay < Z.bet) sfx('lose');
+  return Z.pay - Z.bet;
+}
+function zFinish(score, note) {
+  Z.done = true; Z.score = score; Z.note = note || '';
+  Z.val = zSettle(); Z.plays.push(Z.val);
+  var best = loadB('tefuda7m2-best');
+  if (!(best[Z.id] >= Z.val)) { Z.newBest = best[Z.id] !== undefined; best[Z.id] = Z.val; saveB('tefuda7m2-best', best); } else Z.newBest = false;
+}
+/* 自動仕上げ（ソリティア／フリーセル）：ホームへ積むだけで全部そろう状態になったら、残りを自動で積む */
+function autoPlan() {
+  var id = Z.id, K = JSON.parse(JSON.stringify(Z.k)), steps = [], i, c, t;
+  function cnt() { return K.found.reduce(function (a, f) { return a + f.length; }, 0); }
+  function ok(c) { return c.r === K.found[c.s].length + 1; }
+  if (id === 'free') {
+    for (;;) {
+      var mv = false;
+      for (i = 0; i < 4 && !mv; i++) { c = K.fc[i]; if (c && ok(c)) { K.found[c.s].push(c); K.fc[i] = null; steps.push({ from: 'f', i: i }); mv = true; } }
+      for (i = 0; i < 8 && !mv; i++) { t = K.tab[i]; if (t.length && ok(t[t.length - 1])) { c = t.pop(); K.found[c.s].push(c); steps.push({ from: 't', col: i }); mv = true; } }
+      if (!mv) break;
+    }
+    return cnt() === 52 ? steps : null;
+  }
+  var idle = 0, g;
+  for (g = 0; g < 700; g++) {
+    if (cnt() === 52) return steps;
+    var moved = false;
+    if (K.waste.length && ok(K.waste[K.waste.length - 1])) { c = K.waste.pop(); K.found[c.s].push(c); steps.push({ from: 'w' }); moved = true; }
+    for (i = 0; i < 7 && !moved; i++) {
+      t = K.tab[i];
+      if (t.length && t[t.length - 1].up && ok(t[t.length - 1])) { c = t.pop(); K.found[c.s].push(c); if (t.length) t[t.length - 1].up = true; steps.push({ from: 't', col: i }); moved = true; }
+    }
+    if (moved) { idle = 0; continue; }
+    if (K.stock.length) K.waste.push(K.stock.pop());
+    else if (K.waste.length) { K.stock = K.waste.reverse(); K.waste = []; }
+    else return null;
+    steps.push({ draw: 1 }); idle++;
+    if (idle > K.stock.length + K.waste.length + 2) return null;
+  }
+  return null;
+}
+function autoStep(st) {
+  var K = Z.k;
+  if (st.draw) {
+    if (K.stock.length) K.waste.push(K.stock.pop());
+    else if (K.waste.length) { K.stock = K.waste.reverse(); K.waste = []; }
+    Z.sel = null; return;
+  }
+  if (st.from === 'w') Z.sel = { from: 'w' };
+  else if (st.from === 'f') Z.sel = { from: 'f', i: st.i };
+  else Z.sel = { from: 't', col: st.col, idx: K.tab[st.col].length - 1 };
+  if (Z.id === 'free') fcToFound(); else kToFound();
+}
+function autoCheck() {
+  if (Z.auto || Z.done || (Z.id !== 'klon' && Z.id !== 'free')) return;
+  var plan = autoPlan(); if (!plan || !plan.length) return;
+  var zz = Z, i = 0;
+  Z.auto = true; Z.sel = null; Z.msg = '自動で仕上げています…'; render();
+  (function tick() {
+    if (Z !== zz || UI.screen !== 'mini' || Z.done || i >= plan.length) { if (Z === zz) { Z.auto = false; if (!Z.done) Z.msg = ''; render(); } return; }
+    autoStep(plan[i++]);
+    if (Z.done) { Z.auto = false; render(); return; }
+    Z.msg = '自動で仕上げています…'; render(); setTimeout(tick, 120);
+  })();
+}
+function golfScore() { return Z.played * 12 + (Z.played === 7 ? 60 : 0); }
+function golfCan(i) { return !Z.done && Z.hand[i] && adj(Z.hand[i].r, Z.top.r); }
+function golfCheck() {
+  var any = Z.hand.some(function (c, i) { return golfCan(i); });
+  if (Z.played === 7) zFinish(golfScore(), '7枚すべて出しました');
+  else if (!any && Z.redraw === 0) zFinish(golfScore(), 'もう出せるカードがありません');
+}
+function pyAny() {
+  var i, j;
+  for (i = 0; i < 12; i++) if (!Z.gone[i]) {
+    if (Z.cards[i].r === 13) return true;
+    for (j = i + 1; j < 12; j++) if (!Z.gone[j] && Z.cards[i].r + Z.cards[j].r === 13) return true;
+  }
+  return false;
+}
+function pyCount() { return Z.gone.filter(Boolean).length; }
+function pyCheck() {
+  var n = pyCount();
+  if (n === 12) zFinish(n * 8 + 24, '全部取り除きました');
+  else if (!pyAny()) zFinish(n * 8, '取れる組み合わせがなくなりました');
+}
+function hlGuess(up) {
+  var nx = Z.deck[Z.ptr++];
+  Z.seen.push(nx);
+  var d = nx.r - Z.cur.r;
+  if (d === 0) { Z.msg = '同じ数字で引き分け。もう一度。'; Z.cur = nx; return; }
+  Z.cur = nx;
+  if ((d > 0) === up) {
+    Z.streak++; Z.msg = '当たり！';
+    if (Z.streak >= 10) { Z.hlCash = true; zFinish(0, '10回連続で当てました'); }
+  } else {
+    zFinish(0, '外れ。' + Z.streak + '回連続でした');
+  }
+}
+function zTap(i) {
+  var id = Z.id;
+  if (id === 'rich') { rTap(i); return; }
+  if (id === 'sevens') { if (!Z.done && Z.sturn === 0 && !rReplaying() && sPlayable(0).indexOf(i) >= 0) { sPlay(0, i); sRun(); } return; }
+  if (id === 'golf') {
+    if (!golfCan(i)) return;
+    Z.top = Z.hand[i]; Z.hand[i] = null; Z.played++; golfCheck();
+  } else if (id === 'memory') {
+    if (Z.done) return;
+    if (Z.mopen.length === 2) { Z.mopen.forEach(function (q) { Z.ms[q] = 0; }); Z.mopen = []; }
+    if (Z.ms[i] !== 0) return;
+    Z.msg = ''; Z.ms[i] = 1; Z.mopen.push(i);
+    if (Z.mopen.length === 2) {
+      Z.att++;
+      var a = Z.mopen[0], b2 = Z.mopen[1];
+      if (Z.mc[a].r === Z.mc[b2].r) { Z.ms[a] = 2; Z.ms[b2] = 2; Z.mopen = []; Z.pairs++; Z.msg = 'ペア成立！'; if (Z.pairs === 8) zFinish(memScore(Z.att), Z.att + '手でクリア'); }
+      else Z.msg = 'ちがいました。次にタップすると裏返ります。';
+    }
+  } else if (id === 'pyramid') {
+    if (Z.done || Z.gone[i]) return;
+    if (Z.cards[i].r === 13) { Z.gone[i] = true; Z.sel = -1; pyCheck(); return; }
+    if (Z.sel === i) { Z.sel = -1; return; }
+    if (Z.sel >= 0 && Z.cards[Z.sel].r + Z.cards[i].r === 13) { Z.gone[Z.sel] = true; Z.gone[i] = true; Z.sel = -1; pyCheck(); return; }
+    Z.sel = i;
+  } else if (id === 'rummy') {
+    if (Z.phase !== 'exchange') return;
+    if (!Z.out[i] && Z.out.filter(Boolean).length >= 3) { Z.msg = '交換できるのは3枚までです'; return; }
+    Z.msg = ''; Z.out[i] = !Z.out[i];
+  } else if (id === 'trick') {
+    if (Z.done || (Z.phase !== 'lead' && Z.phase !== 'follow') || !Z.p[i]) return;
+    var led = Z.phase === 'follow' ? Z.ccard : null;
+    if (trickLegal(Z.p, led).indexOf(i) < 0) { Z.msg = '場の柄に合うカードを出してください'; return; }
+    Z.msg = ''; Z.pcard = Z.p[i]; Z.p[i] = null;
+    var pWins;
+    if (Z.phase === 'lead') { var k = cpuPick(Z.pcard); Z.ccard = Z.c[k]; Z.c[k] = null; pWins = !followerWins(Z.pcard, Z.ccard, Z.trump); }
+    else pWins = followerWins(Z.ccard, Z.pcard, Z.trump);
+    if (pWins) Z.pw++; else Z.cw++;
+    Z.hist.push({ p: Z.pcard, c: Z.ccard, win: pWins, lead: Z.phase === 'lead' ? 'p' : 'c' });
+    Z.nextLead = pWins ? 'p' : 'c'; Z.phase = 'show';
+  }
+}
+function zAction(idn) {
+  var id = Z.id;
+  if (Z.auto && (idn === 'zundo' || idn === 'zstop')) return;
+  if (idn === 'znext') { if (BETG[id]) { betAgain(id); return; } Z.n++; zDeal(); return; }
+  if (idn === 'zstop') {
+    if (id === 'klon' || id === 'free') zFinish(kCount() * 3, 'ホームに ' + kCount() + '枚');
+    else if (id === 'golf') zFinish(golfScore(), '終了しました');
+    else if (id === 'pyramid') zFinish(pyCount() * 8, '終了しました');
+    else if (id === 'hilo') { Z.hlCash = true; zFinish(0, 'ここでやめました（' + Z.streak + '回連続）'); }
+    return;
+  }
+  if (idn === 'zredraw' && id === 'golf') { Z.top = Z.deck[Z.ptr++]; Z.redraw--; golfCheck(); return; }
+  if (id === 'holdem' && /^z(chk|fold|call)$/.test(idn)) { hoAction(idn); return; }
+  if (idn === 'zundo' && (id === 'klon' || id === 'free')) { if (Z.undo.length && !Z.done) { Z.k = JSON.parse(Z.undo.pop()); Z.sel = null; } return; }
+  if (idn === 'zhit' && id === 'bj21') {
+    Z.pl.push(Z.deck[Z.ptr++]);
+    var pt = bjTot(Z.pl);
+    if (pt > 21) bjEnd(-1, 'バースト（' + pt + '）。あなたの負け');
+    else if (Z.pl.length >= 5) bjEnd(1, '5枚でバーストなし（5カード・チャーリー）。あなたの勝ち');
+    else if (pt === 21) bjStand();
+    return;
+  }
+  if (idn === 'zstand' && id === 'bj21') { bjStand(); return; }
+  if (idn === 'zhi') { hlGuess(true); return; }
+  if (idn === 'zlo') { hlGuess(false); return; }
+  if (idn === 'zdo' && id === 'rummy') {
+    var n = 0, k;
+    for (k = 0; k < 7; k++) if (Z.out[k]) { Z.hand[k] = Z.deck[7 + n]; Z.isNew[k] = true; n++; }
+    var b = rumBest(Z.hand); Z.rum = b; Z.swapped = n; Z.phase = 'result';
+    zFinish(rumScore(b.dead), '余り ' + b.dead + '点' + (b.dead === 0 ? '（全部そろいました）' : ''));
+    return;
+  }
+  if (idn === 'zplay' && id === 'rich') { if (!Z.done && Z.rturn === 0 && !rReplaying() && rValidSel(Z.rsel)) { rPlay(0, Z.rsel); Z.rsel = []; rRun(); } return; }
+  if (idn === 'zpass' && id === 'rich') { if (!Z.done && Z.rturn === 0 && !rReplaying() && Z.rf) { rPass(0); Z.rsel = []; rRun(); } return; }
+  if (idn === 'zpass' && id === 'sevens') { if (!Z.done && Z.sturn === 0 && !rReplaying() && !sPlayable(0).length) { sPass(0); sRun(); } return; }
+  if (idn === 'zcont' && id === 'trick') {
+    Z.t++;
+    if (Z.t >= 5) { zFinish(Z.pw * 18 + (Z.pw === 5 ? 30 : 0), Z.pw + '勝' + Z.cw + '敗'); return; }
+    Z.pcard = null; Z.ccard = null;
+    if (Z.nextLead === 'p') Z.phase = 'lead';
+    else { var kk = cpuPick(null); Z.ccard = Z.c[kk]; Z.c[kk] = null; Z.phase = 'follow'; }
+  }
+}
+
+function zRow(cards, extra) { return '<div class="hand' + (cards.length === 7 ? ' h7' : cards.length > 7 ? ' h6' : '') + '">' + cards.join('') + '</div>'; }
+function zBody() {
+  var id = Z.id, h = '', i;
+  if (id === 'holdem') h = hoBody();
+  else if (id === 'rich') h = richBody();
+  else if (id === 'sevens') h = sevBody();
+  else if (id === 'klon') h = kBody();
+  else if (id === 'free') h = fcBody();
+  else if (id === 'memory') h = memBody();
+  else if (id === 'golf') {
+    var cs = Z.hand.map(function (c, k) { return c ? pc(c, { btn: k, attr: 'data-z', use: golfCan(k) && !Z.done }) : '<div class="pc blank"></div>'; });
+    h = '<div class="felt"><span class="muted">場札</span>' + pc(Z.top) + '<span class="muted">引き直し 残り' + Z.redraw + '回</span></div>' + zRow(cs) +
+      '<p class="muted">枠が付いたカードが出せます。出した順番で場札が変わります。</p>';
+  } else if (id === 'pyramid') {
+    var pcs = Z.cards.map(function (c, k) { return Z.gone[k] ? '<div class="pc blank"></div>' : pc(c, { btn: k, attr: 'data-z', sel: Z.sel === k }); });
+    h = zRow(pcs) + '<p class="muted">足して13になる2枚を順にタップ。Kは1枚だけで取れます。</p>';
+  } else if (id === 'rummy') {
+    var rc;
+    if (Z.phase === 'exchange') {
+      rc = Z.hand.map(function (c, k) { return pc(c, { btn: k, attr: 'data-z', out: Z.out[k] }); });
+      var cur = rumBest(Z.hand);
+      h = zRow(rc) + '<p class="muted">いまの余り <b>' + cur.dead + '</b>点（' + rumScore(cur.dead) + '点）。交換したいカードを3枚までタップ。</p>';
+    } else {
+      var usedMask = 0; Z.rum.melds.forEach(function (m) { usedMask |= m; });
+      rc = Z.hand.map(function (c, k) { return pc(c, { isNew: Z.isNew[k], use: !!(usedMask & (1 << k)) }); });
+      h = zRow(rc) + '<p class="muted">枠が付いたカードがセット・ランです。' + Z.rum.melds.length + '組できました。</p>';
+    }
+  } else if (id === 'bj21') {
+    var dc = Z.dl.map(function (c, k) { return (k === 1 && !Z.reveal) ? '<div class="pc blank"><span class="rk">?</span></div>' : pc(c); });
+    h = '<p class="muted">ディーラー ' + (Z.reveal ? '<b>' + bjTot(Z.dl) + '</b>' : '<b>' + Math.min(Z.dl[0].r, 10) + '</b>＋？') + '</p>' + zRow(dc) +
+      '<p class="muted">あなた <b>' + bjTot(Z.pl) + '</b>' + (Z.pl.some(function (c) { return c.r === 1; }) && bjTot(Z.pl) <= 21 && Z.pl.reduce(function (a, c) { return a + Math.min(c.r, 10); }, 0) + 10 === bjTot(Z.pl) ? '（Aを11として数えています）' : '') + '</p>' + zRow(Z.pl.map(function (c) { return pc(c); }));
+  } else if (id === 'hilo') {
+    var seen = Z.seen.slice(0, -1).slice(-6).map(function (c) { return chip(c, false); }).join('');
+    h = '<div class="felt"><span class="muted">いまの札</span>' + pc(Z.cur) + '<span class="muted">れんぞく <b>' + Z.streak + '</b>回　いま ×' + HL_MULT[Z.streak] + '　次は ×' + HL_MULT[Math.min(10, Z.streak + 1)] + '</span></div>' +
+      (seen ? '<div class="chips" style="justify-content:center"><span class="muted">これまで</span>' + seen + '</div>' : '') + (Z.msg ? '<p class="muted">' + Z.msg + '</p>' : '');
+  } else if (id === 'trick') {
+    var tp = Z.p.map(function (c, k) {
+      if (!c) return '<div class="pc blank"></div>';
+      var legal = (Z.phase === 'lead' || Z.phase === 'follow') && trickLegal(Z.p, Z.phase === 'follow' ? Z.ccard : null).indexOf(k) >= 0;
+      return pc(c, { btn: k, attr: 'data-z', use: legal && Z.phase === 'follow' });
+    });
+    var tbl = '<div class="felt two"><div><span class="muted">CPU</span>' + (Z.ccard ? pc(Z.ccard) : '<div class="pc blank"></div>') + '</div><div><span class="muted">あなた</span>' + (Z.pcard ? pc(Z.pcard) : '<div class="pc blank"></div>') + '</div><div><span class="muted">切り札 ' + SUITS[Z.trump] + '</span>' + pc(Z.trumpCard) + '</div></div>';
+    var status = Z.phase === 'lead' ? 'あなたが先に出します。出すカードをタップ。' : Z.phase === 'follow' ? 'CPUが先に出しました。' + (trickLegal(Z.p, Z.ccard).length < Z.p.filter(Boolean).length ? '同じ柄を出す必要があります（枠付き）。' : '好きなカードを出せます。') : (Z.hist[Z.hist.length - 1].win ? 'このトリックはあなたの勝ち！' : 'このトリックはCPUの勝ち。');
+    h = tbl + '<p class="muted">第' + (Z.t + 1) + '/5トリック　あなた ' + Z.pw + '勝　CPU ' + Z.cw + '勝</p>' + zRow(tp) + '<p class="muted">' + status + (Z.msg ? ' ' + Z.msg : '') + '</p>';
+  }
+  return h;
+}
+function zBar() {
+  var id = Z.id, left = '', btns = '';
+  if (Z.done && !hoReplaying()) { left = 'チップ <b>' + chipsNow() + '</b>（' + sgn(Z.val) + '）'; btns = '<button class="btn" id="home">メニュー</button>' + (BETG[id] ? '<button class="btn" id="rebet">賭け額変更</button>' : '') + '<button class="btn primary" id="znext">もう一回' + (BETG[id] && lastBetOf(id) ? '（' + lastBetOf(id) + '）' : '') + '</button>'; }
+  else if (id === 'holdem' && hoReplaying()) { left = 'CPUの番です'; btns = '<button class="btn primary" id="hskip">とばす</button>'; }
+  else if (id === 'rich') { var rb = richBar(); left = rb.left; btns = rb.btns; }
+  else if (id === 'sevens') { var sb2 = sevBar(); left = sb2.left; btns = sb2.btns; }
+  else if (id === 'bj21') { left = 'あなた <b>' + bjTot(Z.pl) + '</b>'; btns = '<button class="btn" id="zhit">ヒット（1枚引く）</button><button class="btn primary" id="zstand">スタンド</button>'; }
+  else if (id === 'holdem') { left = 'ポット <b>' + (Z.inP + Z.inC) + '</b>　残り ' + (100 - Z.inP) + '（CPU ' + (100 - Z.inC) + '）'; btns = Z.phase === 'facing' ? '<button class="btn" id="zfold">フォールド</button><button class="btn primary" id="zcall">コール ' + Z.facing + '</button>' : '<button class="btn primary" id="zchk">チェック</button>'; }
+  else if (id === 'memory') { left = '手数 <b>' + Z.att + '</b>　ペア <b>' + Z.pairs + '</b> / 8'; btns = ''; }
+  else if (id === 'free') { left = 'ホーム <b>' + kCount() + '</b> / 52'; btns = '<button class="btn" id="zundo"' + (Z.undo.length ? '' : ' disabled') + '>もどす</button><button class="btn primary" id="zstop">終了</button>'; }
+  else if (id === 'klon') { left = 'ホーム <b>' + kCount() + '</b> / 52'; btns = '<button class="btn" id="zundo"' + (Z.undo.length ? '' : ' disabled') + '>もどす</button><button class="btn primary" id="zstop">終了</button>'; }
+  else if (id === 'golf') { left = '出した枚数 <b>' + Z.played + '</b> / 7'; btns = '<button class="btn" id="zredraw"' + (Z.redraw ? '' : ' disabled') + '>場札を引き直す</button><button class="btn primary" id="zstop">終了</button>'; }
+  else if (id === 'pyramid') { left = '取った枚数 <b>' + pyCount() + '</b> / 12'; btns = '<button class="btn primary" id="zstop">終了</button>'; }
+  else if (id === 'rummy') { var n = Z.out.filter(Boolean).length; left = '交換 <b>' + n + '</b> / 3枚'; btns = '<button class="btn primary" id="zdo">' + (n ? n + '枚を交換して採点' : 'このまま採点') + '</button>'; }
+  else if (id === 'hilo') { left = 'れんぞく <b>' + Z.streak + '</b>回'; btns = '<button class="btn" id="zlo">ロー ↓</button><button class="btn" id="zhi">ハイ ↑</button><button class="btn primary" id="zstop"' + (Z.streak ? '' : ' disabled') + '>ここでやめる ×' + HL_MULT[Z.streak] + '（' + Math.round(Z.bet * HL_MULT[Z.streak]) + '）</button>'; }
+  else if (id === 'trick') { left = '勝ち <b>' + Z.pw + '</b> - ' + Z.cw; btns = Z.phase === 'show' ? '<button class="btn primary" id="zcont">' + (Z.t >= 4 ? '結果を見る' : 'つぎのトリックへ') + '</button>' : ''; }
+  return '<div class="bar"><div class="bar-in"><div class="bar-row"><span class="stat">' + left + '</span><div class="bar-btns">' + btns + '</div></div></div></div>';
+}
+function zHTML() {
+  var m = minisById(Z.id);
+  var sub = 'チップ ' + chipsNow() + (Z.plays.length ? '　' + Z.plays.length + '回　最高 ' + sgn(Math.max.apply(null, Z.plays)) : '');
+  var res = '';
+  if (Z.done && !hoReplaying()) res = '<div class="muted">' + Z.note + '</div><div class="big">' + sgn(Z.val) + '<small style="font-size:.45em"> チップ</small></div><p class="muted">' + (EARN[Z.id] ? '得点 ' + Z.score + '点 → チップ' + sgn(Z.val) : '賭け ' + Z.bet + ' → 払い戻し ' + Z.pay) + '　所持チップ ' + chipsNow() + (Z.newBest ? '　自己ベスト更新' : '') + '</p>';
+  var rows = '';
+  if (Z.done && Z.id === 'rummy') {
+    var used = 0;
+    rows = '<div class="rows">' + Z.rum.melds.map(function (mk) { used |= mk; return '<div class="rrow"><div class="line"><b>' + (Z.hand[Z.hand.map(function (c, k) { return k; }).filter(function (k) { return mk & (1 << k); })[0]].r === Z.hand[Z.hand.map(function (c, k) { return k; }).filter(function (k) { return mk & (1 << k); })[1]].r ? 'セット' : 'ラン') + '</b></div><div class="chips">' + Z.hand.filter(function (c, k) { return mk & (1 << k); }).map(function (c) { return chip(c, true); }).join('') + '</div></div>'; }).join('') +
+      '<div class="rrow"><div class="line"><b>余り</b><span>' + Z.rum.dead + '点分</span></div><div class="chips">' + (Z.hand.filter(function (c, k) { return !(used & (1 << k)); }).map(function (c) { return chip(c, false); }).join('') || '<span class="muted">なし</span>') + '</div></div></div>';
+  }
+  if (Z.done && Z.id === 'trick') {
+    rows = '<div class="rows">' + Z.hist.map(function (t, k) { return '<div class="rrow"><div class="line"><b>第' + (k + 1) + '</b><span>' + (t.lead === 'p' ? 'あなたが先' : 'CPUが先') + '　' + (t.win ? '勝ち' : '負け') + '</span></div><div class="chips"><span class="muted">あなた</span>' + chip(t.p, false) + '<span class="muted">CPU</span>' + chip(t.c, false) + '</div></div>'; }).join('') + '</div>';
+  }
+  return '<header style="display:flex;gap:12px;align-items:center;justify-content:space-between"><div style="display:grid;gap:4px"><h1 style="font-size:1.5rem">' + m.name + '</h1><p class="tag">' + sub + '</p></div><button class="btn" id="home">やめる</button></header>' +
+    '<section class="panel result"><p class="muted">' + m.rule + '</p>' + zBody() + res + rows + '</section>' +
+    '<details class="rl"><summary>ルール</summary><dl><div><dd>' + ZRULES[Z.id] + '</dd></div></dl></details>' + zBar();
+}
+
+document.getElementById('app').addEventListener('click', function (e) {
+  var t = e.target.closest('button');
+  if (!t || t.disabled) return;
+  var dd = t.dataset; sfx((dd.h !== undefined || dd.c !== undefined || dd.i !== undefined || dd.d !== undefined || dd.z !== undefined || dd.kz !== undefined) ? 'card' : 'tap');
+  if (t.dataset.source) { UI.source = t.dataset.source; render(); }
+  else if (t.id === 'sstart') startSeries();
+  else if (t.id === 'sagain') startSeries();
+  else if (t.dataset.sg) { if (BETG[t.dataset.sg]) betGate(t.dataset.sg); else zStart(t.dataset.sg); }
+  else if (t.dataset.betamt) { betStart(+t.dataset.betamt); }
+  else if (t.id === 'rebet') { betGate(UI.screen === 'mini' ? Z.id : D.single); }
+  else if (t.id === 'chreset') { if (UI.cr) { try { localStorage.removeItem(CH_KEY); } catch (e) {} UI.cr = false; } else UI.cr = true; render(); }
+  else if (t.id === 'rskip') { rSkip(); render(); }
+  else if (t.id === 'hskip') { hoSkip(); render(); }
+  else if (t.dataset.z !== undefined) { zTap(+t.dataset.z); render(); }
+  else if (t.dataset.kz !== undefined) { kTap(t.dataset.kz); render(); autoCheck(); }
+  else if (t.dataset.bet !== undefined) { hoAction('zbet', +t.dataset.bet); render(); window.scrollTo(0, 0); }
+  else if (/^z(next|stop|redraw|hi|lo|do|cont|hit|stand|undo|chk|fold|call|play|pass)$/.test(t.id)) { zAction(t.id); render(); if (t.id === 'znext') window.scrollTo(0, 0); }
+  else if (t.id === 'pzgo') { UI.screen = 'pzstart'; render(); window.scrollTo(0, 0); }
+  else if (t.dataset.g) { D.gameId = t.dataset.g; D.phase = 'discard'; D.out = [false, false, false, false, false]; render(); window.scrollTo(0, 0); }
+  else if (t.dataset.d !== undefined) { if (D.phase === 'discard') { D.out[+t.dataset.d] = !D.out[+t.dataset.d]; render(); } }
+  else if (t.id === 'dback') { D.phase = 'choose'; render(); window.scrollTo(0, 0); }
+  else if (t.id === 'dgo') { doExchange(); render(); window.scrollTo(0, 0); }
+  else if (t.id === 'dnext') { nextStep(); render(); window.scrollTo(0, 0); }
+  else if (t.dataset.level) { UI.level = t.dataset.level; render(); }
+  else if (t.id === 'start' || t.id === 'again') startPuzzle();
+  else if (t.id === 'hintx') { AUD.hintDone(); render(); }
+  else if (t.id === 'shopgo') { UI.screen = 'shop'; UI.shopPend = null; render(); window.scrollTo(0, 0); }
+  else if (t.dataset.st) { UI.shopTab = t.dataset.st; UI.shopPend = null; render(); }
+  else if (t.dataset.sp) { shopAct(t.dataset.sp); }
+  else if (t.id === 'extrago') { UI.extra = true; UI.screen = 'extra'; render(); window.scrollTo(0, 0); }
+  else if (t.id === 'xhome') { UI.extra = false; UI.screen = 'menu'; render(); window.scrollTo(0, 0); }
+  else if (t.id === 'home') { UI.screen = UI.extra ? 'extra' : 'menu'; render(); window.scrollTo(0, 0); }
+  else if (t.dataset.h !== undefined) { var h = +t.dataset.h; P.sel[h] ^= (1 << +t.dataset.c); render(); }
+  else if (t.dataset.i !== undefined) { tapCell(+t.dataset.i, +t.dataset.j); render(); }
+  else if (t.id === 'check') { check(); render(); if (P.done) window.scrollTo(0, 0); }
+  else if (t.id === 'giveup') {
+    if (!P.confirmGive) { P.confirmGive = true; render(); }
+    else { P.done = true; P.gaveUp = true; render(); window.scrollTo(0, 0); }
+  }
+  else if (t.id === 'copy') {
+    var box = document.getElementById('sharebox');
+    var fallback = function () { box.focus(); box.select(); };
+    try { navigator.clipboard.writeText(box.value).then(function () { t.textContent = 'コピーしました'; }, fallback); } catch (err) { fallback(); }
+  }
+});
+/* ================= 大富豪・七ならべ ================= */
+var RICH_MULT = [3, 1.5, 0.5, 0];
+var SEV_SCORE = [90, 60, 36, 15];
+var CPU_NAMES = ['あなた', 'CPU1', 'CPU2', 'CPU3'];
+function rStr(r) { return r === 1 ? 14 : r === 2 ? 15 : r; }
+function rEff(r) { return Z.rev ? 16 - rStr(r) : rStr(r); }
+function rSortH(h) { return h.slice().sort(function (a, b) { return rEff(a.r) - rEff(b.r) || a.s - b.s; }); }
+function rNextActive(p) { for (var k = 1; k <= 4; k++) { var q = (p + k) % 4; if (Z.rdone.indexOf(q) < 0) return q; } return p; }
+function rTxt(cs) { return cs.map(function (c) { return SUITS[c.s] + RANKNAME[c.r]; }).join(' '); }
+function rLog(s) { Z.rlog.push(s); if (Z.rlog.length > 40) Z.rlog.shift(); }
+function rGroups(h) { var g = {}, order = []; h.forEach(function (c, i) { if (!g[c.r]) { g[c.r] = []; order.push(c.r); } g[c.r].push(i); }); return order.map(function (r) { return { r: r, idx: g[r] }; }); }
+function rBeats(r) { return !Z.rf || rEff(r) > rEff(Z.rf.cards[0].r); }
+function rValidSel(idxs) {
+  if (!idxs.length) return false;
+  var h = Z.rh[0], r = h[idxs[0]].r, k;
+  for (k = 1; k < idxs.length; k++) if (h[idxs[k]].r !== r) return false;
+  if (Z.rf) return idxs.length === Z.rf.n && rBeats(r);
+  return idxs.length <= 4;
+}
+function rDealGame(deck) {
+  var p;
+  Z.rh = [[], [], [], []]; deck.forEach(function (c, i) { Z.rh[i % 4].push({ r: c.r, s: c.s }); });
+  Z.rev = false; Z.rf = null; Z.rpass = [false, false, false, false]; Z.rdone = []; Z.rsel = []; Z.rlog = []; Z.rrank = 0; if (Z.rqt) clearTimeout(Z.rqt); Z.rq = []; Z.rqi = 0;
+  Z.rrng = mulberry32(hashStr(Z.seed + '#r' + Z.n));
+  for (p = 0; p < 4; p++) Z.rh[p] = rSortH(Z.rh[p]);
+  Z.rturn = 0; for (p = 0; p < 4; p++) if (Z.rh[p].some(function (c) { return c.r === 3 && c.s === 3; })) Z.rturn = p;
+  rLog(Z.rturn === 0 ? '♣3を持っているあなたから始めます。' : CPU_NAMES[Z.rturn] + 'が♣3を持っているので、先に始めます。');
+  rRun();
+}
+function rPlay(p, idxs) {
+  var h = Z.rh[p], cs = idxs.slice().sort(function (a, b) { return b - a; }).map(function (i) { return h.splice(i, 1)[0]; }).reverse();
+  var r = cs[0].r, msg = CPU_NAMES[p] + '：' + rTxt(cs), q;
+  Z.rf = { cards: cs, n: cs.length, who: p }; Z.rpass = [false, false, false, false];
+  if (cs.length === 4) { Z.rev = !Z.rev; msg += '　革命！' + (Z.rev ? '強さが逆になります' : '強さがもどります'); for (q = 0; q < 4; q++) Z.rh[q] = rSortH(Z.rh[q]); }
+  if (r === 8) msg += '　8切り（場が流れます）';
+  var out = (p === 0 ? Z.rh[0] : Z.rh[p]).length === 0;
+  if (out) { Z.rdone.push(p); msg += '　→ ' + Z.rdone.length + '位で上がり！'; }
+  rLog(msg);
+  var rv = cs.length === 4, e8 = r === 8;
+  rSnap(p, 'play', cs, out ? 'あがり！' : rv ? '革命！' : e8 ? '8切り！' : cs.length + '枚', rv ? 'revo' : e8 ? 'slash' : '');
+  if (p === 0 && (rv || e8)) sfx(rv ? 'revo' : 'slash');
+  if (r === 8) { Z.rf = null; Z.rturn = out ? rNextActive(p) : p; } else Z.rturn = rNextActive(p);
+}
+function rPass(p) { Z.rpass[p] = true; rLog(CPU_NAMES[p] + '：パス'); rSnap(p, 'pass', Z.rf ? Z.rf.cards : null, 'パス', false); Z.rturn = rNextActive(p); }
+function rSettleTrick() {
+  if (!Z.rf) return;
+  var who = Z.rf.who, q;
+  for (q = 0; q < 4; q++) if (q !== who && Z.rdone.indexOf(q) < 0 && !Z.rpass[q]) return;
+  Z.rf = null; Z.rpass = [false, false, false, false]; Z.rturn = Z.rdone.indexOf(who) < 0 ? who : rNextActive(who);
+}
+/* 演出：CPUの手を1手ずつ見せる（ゲームの計算は先に終わっていて、画面だけ順に再生する） */
+function rSnap(p, kind, cards, bubble, special) {
+  Z.rq.push({ p: p, kind: kind, me: p === 0, bubble: bubble, special: special, out: kind === 'play' && Z.rdone.indexOf(p) >= 0,
+    field: cards ? cards.slice() : null, fwho: Z.rf && kind === 'pass' ? Z.rf.who : p, cnt: Z.rh.map(function (h) { return h.length; }),
+    pass: Z.rpass.slice(), done: Z.rdone.slice(), rev: Z.rev, logN: Z.rlog.length });
+}
+function rReplaying() { return (Z.id === 'rich' || Z.id === 'sevens') && Z.rq && Z.rq.length > 0 && Z.rqi < Z.rq.length; }
+function rSkip() { if (Z.rqt) clearTimeout(Z.rqt); Z.rq = []; Z.rqi = 0; }
+function rSE(e) { if (e.me || e.kind === 'pass') return; sfx(e.special || (e.out ? 'tap' : 'card')); }
+function rStep(zz) {
+  if (Z !== zz || UI.screen !== 'mini' || !rReplaying()) return;
+  var e = Z.rq[Z.rqi], d = e.me ? 260 : e.special ? 950 : e.kind === 'pass' ? 400 : 620;
+  Z.rqt = setTimeout(function () {
+    if (Z !== zz || UI.screen !== 'mini' || !rReplaying()) return;
+    Z.rqi++;
+    if (Z.rqi >= Z.rq.length) { Z.rq = []; Z.rqi = 0; render(); return; }
+    rSE(Z.rq[Z.rqi]); render(); rStep(zz);
+  }, d);
+}
+function rQFin() {
+  if (Z.done || !Z.rq.some(function (e) { return !e.me; })) { Z.rq = []; Z.rqi = 0; return; }
+  Z.rqi = 0; var zz = Z;
+  if (typeof setTimeout === 'function') setTimeout(function () { if (Z === zz && rReplaying()) { rSE(Z.rq[0]); rStep(zz); } }, 0);
+}
+function rOver() { return Z.rdone.indexOf(0) >= 0 || Z.rdone.length >= 3; }
+function rEnd() {
+  if (Z.done) return;
+  var i = Z.rdone.indexOf(0), rank = i >= 0 ? i + 1 : 4;
+  Z.rrank = rank;
+  zFinish(5 - rank, rank === 1 ? '1位で上がり！' : rank === 4 ? '最後まで残って4位でした' : rank + '位で上がりました');
+}
+function rCpu(p) {
+  var h = Z.rh[p], gs = rGroups(h), rng = Z.rrng, rf = Z.rf, minOpp = 99, q;
+  for (q = 0; q < 4; q++) if (q !== p && Z.rdone.indexOf(q) < 0) minOpp = Math.min(minOpp, Z.rh[q].length);
+  var avg = h.reduce(function (a, c) { return a + rEff(c.r); }, 0) / h.length;
+  if (!rf) {
+    var four = gs.filter(function (g) { return g.idx.length === 4; })[0];
+    if (four && (avg < 8.2 || gs.length <= 2)) return four.idx;
+    var cand = gs.filter(function (g) { return g.r !== 8 || gs.length === 1 || h.length <= 3; });
+    var c2 = cand.filter(function (g) { return g.idx.length < 4; }); if (c2.length) cand = c2; if (!cand.length) cand = gs;
+    return cand[0].idx;
+  }
+  var n = rf.n, opts = gs.filter(function (g) { return g.idx.length >= n && rBeats(g.r); });
+  if (!opts.length) return null;
+  var best = opts[0], fe = rEff(rf.cards[0].r), eight = opts.filter(function (g) { return g.r === 8; })[0];
+  if (eight && fe >= 12 && h.length > n) return eight.idx.slice(0, n);
+  if (best.r === 8 && fe < 12) { var alt = opts.filter(function (g) { return g.r !== 8; })[0]; if (alt) best = alt; }
+  if (rEff(best.r) >= 14 && h.length >= 5 && minOpp > 2 && rng() < 0.55) return null;
+  return best.idx.slice(0, n);
+}
+function rRun() { rRun0(); rQFin(); }
+function rRun0() {
+  var guard = 0;
+  while (!Z.done && guard++ < 500) {
+    rSettleTrick();
+    if (rOver()) { rEnd(); return; }
+    if (Z.rturn === 0) return;
+    var mv = rCpu(Z.rturn);
+    if (mv) rPlay(Z.rturn, mv); else rPass(Z.rturn);
+    if (rOver()) { rEnd(); return; }
+  }
+}
+function rTap(i) {
+  if (Z.done || Z.rturn !== 0 || rReplaying()) return;
+  var h = Z.rh[0], k = Z.rsel.indexOf(i);
+  if (k >= 0) { Z.rsel.splice(k, 1); return; }
+  var rk = h[i].r, idx = [];
+  if (Z.rf) { h.forEach(function (c, j) { if (c.r === rk) idx.push(j); }); Z.rsel = idx.slice(0, Z.rf.n); return; }
+  if (Z.rsel.length && h[Z.rsel[0]].r !== rk) Z.rsel = [];
+  Z.rsel.push(i);
+}
+function richBody() {
+  var h = Z.rh[0], v = rReplaying() && !Z.done ? Z.rq[Z.rqi] : null;
+  var cnt = v ? v.cnt : Z.rh.map(function (x) { return x.length; }), dn = v ? v.done : Z.rdone, ps = v ? v.pass : Z.rpass, rv = v ? v.rev : Z.rev;
+  var opp = [1, 2, 3].map(function (p) {
+    var k = dn.indexOf(p), st = k >= 0 ? (k + 1) + '位で上がり' : ps[p] ? 'パス' : '', act = v && v.p === p;
+    if (act) st = v.bubble;
+    return '<div class="op' + (act ? ' act' + (v.special ? ' sp' : '') : '') + '"><b>' + CPU_NAMES[p] + '</b><span class="n">' + cnt[p] + '</span><small>' + (st || '　') + '</small></div>';
+  }).join('');
+  var fcards = v ? v.field : (Z.rf ? Z.rf.cards : null), fwho = v ? v.fwho : (Z.rf ? Z.rf.who : -1);
+  var field = fcards ? fcards.map(function (c) { return pc(c); }).join('') : '<span class="muted">場は空です</span>';
+  var who = fcards ? CPU_NAMES[fwho] + 'が出した ' + fcards.length + '枚。同じ枚数で、より強いカードを出します。' : (Z.done ? '' : 'あなたの番です。好きなカードで始められます（同じ数字なら複数枚OK）。');
+  if (v && v.p !== 0 && v.kind === 'play' && v.special) who = CPU_NAMES[v.p] + 'が出した ' + fcards.length + '枚。' + (v.special === 'revo' ? '革命！強さが' + (rv ? '逆になります' : 'もどります') : '8切りで場が流れます');
+  if (v) who = '<b>' + who + '</b>';
+  var cards = h.map(function (c, k) { return pc(c, { btn: k, attr: 'data-z', sel: Z.rsel.indexOf(k) >= 0 }); });
+  var log = (v ? Z.rlog.slice(0, v.logN) : Z.rlog).slice(-4).map(function (s) { return '<div>' + s + '</div>'; }).join('');
+  return '<div class="rich-op">' + opp + '</div><div class="felt">' + field + '</div>' +
+    '<p class="muted" style="text-align:center;margin:0">' + (rv ? '【革命中】強さが逆です（3が最強、2が最弱）。' : '強さ：3 < … < K < A < 2') + '　' + who + '</p>' +
+    '<div class="rlog">' + log + '</div>' + (h.length ? '<p class="muted" style="margin:0">あなたの手札（' + h.length + '枚）</p>' + zRow(cards) : '');
+}
+function richBar() {
+  if (rReplaying() && !Z.done) return { left: 'CPUの番です', btns: '<button class="btn primary" id="rskip">とばす</button>' };
+  var ok = !Z.done && Z.rturn === 0;
+  return { left: 'あなた <b>' + Z.rh[0].length + '</b>枚', btns: '<button class="btn" id="zpass"' + (ok && Z.rf ? '' : ' disabled') + '>パス</button><button class="btn primary" id="zplay"' + (ok && rValidSel(Z.rsel) ? '' : ' disabled') + '>' + (Z.rsel.length ? Z.rsel.length + '枚を出す' : '出す') + '</button>' };
+}
+
+/* ---- 七ならべ ---- */
+function sCan(c) { return !Z.sb[c.s][c.r] && (Z.sb[c.s][c.r - 1] || Z.sb[c.s][c.r + 1]); }
+function sPlayable(p) { var r = []; Z.sh[p].forEach(function (c, i) { if (sCan(c)) r.push(i); }); return r; }
+function sActive(p) { return Z.sdone.indexOf(p) < 0 && Z.selim.indexOf(p) < 0; }
+function sNext(p) { for (var k = 1; k <= 4; k++) { var q = (p + k) % 4; if (sActive(q)) return q; } return p; }
+function sOrder() { return Z.sdone.concat([0, 1, 2, 3].filter(sActive), Z.selim.slice().reverse()); }
+function sOver() { return !sActive(0) || [0, 1, 2, 3].filter(sActive).length <= 1; }
+function sSnap(p, kind, card, bubble, special) {
+  Z.rq.push({ p: p, kind: kind, me: p === 0, bubble: bubble, special: special, out: kind === 'play' && Z.sdone.indexOf(p) >= 0,
+    last: card ? { s: card.s, r: card.r } : null, sb: Z.sb.map(function (a) { return a.slice(); }), cnt: Z.sh.map(function (h) { return h.length; }),
+    spass: Z.spass.slice(), done: Z.sdone.slice(), elim: Z.selim.slice(), logN: Z.slog.length });
+}
+function sLog(s) { Z.slog.push(s); if (Z.slog.length > 40) Z.slog.shift(); }
+function sDealGame(deck) {
+  var p, s, r;
+  Z.sb = []; for (s = 0; s < 4; s++) { var a = []; for (r = 0; r <= 14; r++) a.push(r === 7); Z.sb.push(a); }
+  Z.sh = [[], [], [], []]; deck.filter(function (c) { return c.r !== 7; }).forEach(function (c, i) { Z.sh[i % 4].push({ r: c.r, s: c.s }); });
+  for (p = 0; p < 4; p++) Z.sh[p].sort(function (x, y) { return x.s - y.s || x.r - y.r; });
+  Z.spass = [0, 0, 0, 0]; Z.sdone = []; Z.selim = []; Z.slog = []; Z.srank = 0;
+  if (Z.rqt) clearTimeout(Z.rqt); Z.rq = []; Z.rqi = 0;
+  Z.sorng = mulberry32(hashStr(Z.seed + '#s' + Z.n)); Z.sturn = Math.floor(Z.sorng() * 4);
+  sLog(Z.sturn === 0 ? 'あなたから始めます。' : CPU_NAMES[Z.sturn] + 'から始めます。');
+  sRun();
+}
+function sPlay(p, i) {
+  var c = Z.sh[p].splice(i, 1)[0], msg = CPU_NAMES[p] + '：' + SUITS[c.s] + RANKNAME[c.r];
+  Z.sb[c.s][c.r] = true;
+  if (!Z.sh[p].length) { Z.sdone.push(p); msg += '　→ ' + Z.sdone.length + '位で上がり！'; }
+  sLog(msg); sSnap(p, 'play', c, Z.sdone.indexOf(p) >= 0 ? 'あがり！' : SUITS[c.s] + RANKNAME[c.r], ''); Z.sturn = sNext(p);
+}
+function sPass(p) {
+  Z.spass[p]++;
+  if (Z.spass[p] >= 4) {
+    Z.sh[p].forEach(function (c) { Z.sb[c.s][c.r] = true; }); Z.sh[p] = []; Z.selim.push(p);
+    sLog(CPU_NAMES[p] + '：パスが4回目で失格。手札がすべて場に出されます'); sSnap(p, 'pass', null, '失格！', 'slash');
+  } else { sLog(CPU_NAMES[p] + '：パス（あと' + (3 - Z.spass[p]) + '回）'); sSnap(p, 'pass', null, 'パス', ''); }
+  Z.sturn = sNext(p);
+}
+function sCpuPick(p) {
+  var h = Z.sh[p], pl = sPlayable(p), best = -1, bs = -1e9;
+  pl.forEach(function (i) {
+    var c = h[i], dir = c.r > 7 ? 1 : -1, r2 = c.r + dir, chain = 0, sc = 0, nxt = c.r + dir;
+    while (r2 >= 1 && r2 <= 13 && h.some(function (x) { return x.s === c.s && x.r === r2; })) { chain++; r2 += dir; }
+    sc += chain * 2;
+    if (nxt >= 1 && nxt <= 13 && !Z.sb[c.s][nxt] && !h.some(function (x) { return x.s === c.s && x.r === nxt; })) sc -= 1.5;
+    sc += Z.sorng() * 0.5;
+    if (sc > bs) { bs = sc; best = i; }
+  });
+  return best;
+}
+function sEnd() {
+  if (Z.done) return;
+  var ord = sOrder(), rank = ord.indexOf(0) + 1, elim = Z.selim.indexOf(0) >= 0;
+  Z.srank = rank;
+  zFinish(elim ? 0 : SEV_SCORE[rank - 1], elim ? 'パスが4回目で失格になりました' : rank === 1 ? '1位で上がり！' : rank + '位でした');
+}
+function sRun() { sRun0(); rQFin(); }
+function sRun0() {
+  var guard = 0;
+  while (!Z.done && guard++ < 500) {
+    if (sOver()) { sEnd(); return; }
+    if (Z.sturn === 0) return;
+    var p = Z.sturn, i = sCpuPick(p);
+    if (i >= 0) sPlay(p, i); else sPass(p);
+  }
+}
+function sevBody() {
+  var s, r, grid = '', v = rReplaying() && !Z.done ? Z.rq[Z.rqi] : null, sb = v ? v.sb : Z.sb;
+  var cnt = v ? v.cnt : Z.sh.map(function (h) { return h.length; }), sp = v ? v.spass : Z.spass, dn = v ? v.done : Z.sdone, el2 = v ? v.elim : Z.selim;
+  for (s = 0; s < 4; s++) {
+    var cells = '', rd = (s === 1 || s === 2);
+    for (r = 1; r <= 13; r++) cells += '<i class="' + (sb[s][r] ? 'on' + (rd ? ' red' : '') : '') + (v && v.last && v.last.s === s && v.last.r === r ? ' last' : '') + '">' + (sb[s][r] ? RANKNAME[r] : '') + '</i>';
+    grid += '<div class="srow"><b' + (rd ? ' class="red"' : '') + '>' + SUITS[s] + '</b>' + cells + '</div>';
+  }
+  var opp = [1, 2, 3].map(function (p) {
+    var k = dn.indexOf(p), el = el2.indexOf(p) >= 0, st = k >= 0 ? (k + 1) + '位で上がり' : el ? '失格' : 'パス ' + (3 - sp[p]) + '回まで', act = v && v.p === p;
+    if (act) st = v.bubble;
+    return '<div class="op' + (act ? ' act' + (v.special ? ' sp' : '') : '') + '"><b>' + CPU_NAMES[p] + '</b><span class="n">' + cnt[p] + '</span><small>' + st + '</small></div>';
+  }).join('');
+  var pl = Z.sturn === 0 && !Z.done && !v ? sPlayable(0) : [], mine = Z.sh[0];
+  var cards = mine.map(function (c, k) {
+    if (pl.indexOf(k) >= 0) return pc(c, { btn: k, attr: 'data-z', use: true });
+    return pc(c).replace('class="pc ', 'class="pc dim ');
+  });
+  var tip = Z.done || v ? '' : Z.sturn !== 0 ? '' : pl.length ? '出せるカードに枠が付いています。タップで場に出します。' : '出せるカードがありません。パスしてください（あと' + (3 - Z.spass[0]) + '回まで。4回目で失格）。';
+  var log = (v ? Z.slog.slice(0, v.logN) : Z.slog).slice(-4).map(function (x) { return '<div>' + x + '</div>'; }).join('');
+  return '<div class="sgrid">' + grid + '</div><div class="rich-op">' + opp + '</div><div class="rlog">' + log + '</div>' +
+    '<p class="muted" style="margin:0">あなたの手札（' + mine.length + '枚）　' + tip + '</p>' + zRow(cards);
+}
+function sevBar() {
+  if (rReplaying() && !Z.done) return { left: 'CPUの番です', btns: '<button class="btn primary" id="rskip">とばす</button>' };
+  var ok = !Z.done && Z.sturn === 0;
+  return { left: 'あなた <b>' + Z.sh[0].length + '</b>枚　パス あと<b>' + (3 - Z.spass[0]) + '</b>回', btns: '<button class="btn primary" id="zpass"' + (ok && !sPlayable(0).length ? '' : ' disabled') + '>パス</button>' };
+}
+
+/* ================= ショップ ================= */
+var SHOP = {"back": [["classic", "クラシック", 0], ["lattice", "青の格子", 150], ["dots", "赤の水玉", 250], ["stripe", "緑のストライプ", 250], ["checker", "紫の市松", 400], ["night", "星空", 600], ["gold", "ゴールドの輪", 900], ["sunset", "夕焼け", 1200]], "table": [["classic", "クラシック（自動）", 0], ["cream", "クリーム", 200], ["felt", "フェルトグリーン", 300], ["midnight", "ミッドナイト", 400], ["sakura", "サクラ", 400], ["wine", "ワイン", 600], ["charcoal", "スミ", 600]], "face": [["classic", "クラシック", 0], ["four", "4色デッキ（♦青・♣緑）", 200], ["gold", "アイボリー金縁", 400], ["dark", "ブラックカード", 600]]};
+var SHOP_KEY = 'tefuda7-shop', SHOP_CAT = { back: 'カードの裏', table: 'テーブル', face: 'カードの表' };
+
+function shopLoad() {
+  var o = loadB(SHOP_KEY);
+  o.own = o.own || {}; o.sel = o.sel || {};
+  ['back', 'table', 'face'].forEach(function (c) { o.own[c] = o.own[c] || ['classic']; if (o.own[c].indexOf('classic') < 0) o.own[c].push('classic'); if (!o.sel[c] || o.own[c].indexOf(o.sel[c]) < 0) o.sel[c] = 'classic'; });
+  return o;
+}
+function applyShop() {
+  var o = shopLoad(), r = document.documentElement;
+  ['back', 'table', 'face'].forEach(function (c) { if (o.sel[c] === 'classic') r.removeAttribute('data-' + c); else r.setAttribute('data-' + c, o.sel[c]); });
+}
+function shopPreview(cat, id) {
+  if (cat === 'back') return '<div class="sv"><div class="pc back bk-' + id + '" role="img" aria-label="カードの裏のみほん"></div></div>';
+  if (cat === 'table') return '<div class="tv" data-table="' + id + '"><span>テーブル</span><i></i><u></u></div>';
+  return '<div class="sv fv" data-face="' + id + '">' + [{ r: 1, s: 0 }, { r: 13, s: 1 }, { r: 7, s: 2 }, { r: 10, s: 3 }].map(function (c) { return pc(c); }).join('') + '</div>';
+}
+function shopHTML() {
+  var o = shopLoad(), tab = UI.shopTab || 'back', chips = chipsNow(), pend = UI.shopPend;
+  var tabs = ['back', 'table', 'face'].map(function (c) { return '<button data-st="' + c + '" aria-pressed="' + (tab === c) + '">' + SHOP_CAT[c] + '</button>'; }).join('');
+  var cards = SHOP[tab].map(function (it) {
+    var id = it[0], name = it[1], price = it[2], own = o.own[tab].indexOf(id) >= 0, on = o.sel[tab] === id, btn;
+    if (on) btn = '<button class="btn" disabled>使用中</button>';
+    else if (own) btn = '<button class="btn" data-sp="' + tab + ':' + id + '">つかう</button>';
+    else if (chips < price) btn = '<button class="btn" disabled>' + price + '（不足）</button>';
+    else if (pend && pend.cat === tab && pend.id === id) btn = '<button class="btn primary" data-sp="' + tab + ':' + id + '">もう一度タップで購入<br><small>残り ' + (chips - price) + ' チップ</small></button>';
+    else btn = '<button class="btn primary" data-sp="' + tab + ':' + id + '">買う（' + price + '）</button>';
+    return '<div class="si' + (on ? ' on' : '') + '">' + shopPreview(tab, id) + '<b>' + name + '</b>' + btn + '</div>';
+  }).join('');
+  var notes = pend ? '<p class="shopnote">買うと所持チップが減ります。賭けゲームは、10チップ以上ないと遊べません。</p>' : '<p class="shopnote">買ったものは、チップをリセットしても残ります。見た目が変わるだけで、ゲームの有利不利には関係しません。</p>';
+  return '<header style="display:grid;gap:8px"><h1>ショップ</h1><p class="tag">チップで、カードやテーブルの見た目を変えよう。</p></header>' +
+    '<section class="panel"><p class="chipbar">所持チップ <b>' + chips + '</b></p><div class="seg" role="group" aria-label="しゅるい">' + tabs + '</div></section>' +
+    '<section class="panel"><div class="shopgrid">' + cards + '</div>' + notes + '</section>' +
+    '<button class="btn" id="xhome" style="margin-top:8px">メニューに戻る</button>';
+}
+function shopAct(key) {
+  var p = key.split(':'), cat = p[0], id = p[1], o = shopLoad(), it = SHOP[cat].filter(function (x) { return x[0] === id; })[0];
+  if (!it) return;
+  if (o.own[cat].indexOf(id) < 0) {
+    if (!(UI.shopPend && UI.shopPend.cat === cat && UI.shopPend.id === id)) { UI.shopPend = { cat: cat, id: id }; render(); return; }
+    if (chipsNow() < it[2]) { UI.shopPend = null; render(); return; }
+    chipsAdd(-it[2]); o.own[cat].push(id); sfx('win');
+  }
+  o.sel[cat] = id; UI.shopPend = null; saveB(SHOP_KEY, o); applyShop(); render();
+}
+applyShop();
+
+/* ================= 音（効果音とBGM。すべてブラウザ内で合成） ================= */
+var AUD = (function () {
+  var AKEY = 'tefuda7-audio';
+  var o0 = loadB(AKEY);
+  var st = { se: o0.se !== false, bgm: !!o0.bgm, track: o0.track || 'jazz', vol: typeof o0.vol === 'number' ? o0.vol : 0.7 };
+  var ctx = null, master = null, seBus = null, bgBus = null, mus = null, wetG = null, playing = false, timer = null, sch = { n: 0, next: 0 }, panelOpen = false, lastSe = {};
+  function save() { saveB(AKEY, st); }
+  function mtof(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+  function hash(n) { n = (n ^ 61) ^ (n >>> 16); n = (n + (n << 3)) | 0; n = n ^ (n >>> 4); n = Math.imul(n, 0x27d4eb2d); n = n ^ (n >>> 15); return (n >>> 0) / 4294967296; }
+  function fold(m, lo) { while (m < lo) m += 12; while (m >= lo + 12) m -= 12; return m; }
+  var IV = { maj7: [0, 4, 7, 11], m7: [0, 3, 7, 10], '7': [0, 4, 7, 10], maj: [0, 4, 7], m: [0, 3, 7] };
+
+  /* ---- 音の部品 ---- */
+  function tone(c, dst, t, m, dur, o) {
+    o = o || {};
+    var f = typeof o.f === 'number' ? o.f : mtof(m), osc = c.createOscillator(), g = c.createGain(), pk = o.g || 0.1, a = o.a || 0.005, tail = Math.max(dur, a + 0.03);
+    osc.type = o.type || 'sine'; osc.frequency.setValueAtTime(f, t);
+    if (o.glide) osc.frequency.exponentialRampToValueAtTime(o.glide, t + tail);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(pk, t + a);
+    if (o.hold) { g.gain.setValueAtTime(pk, t + Math.max(a, tail - o.hold)); }
+    g.gain.exponentialRampToValueAtTime(0.0001, t + tail);
+    if (o.lp) { var fl = c.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = o.lp; osc.connect(fl); fl.connect(g); } else osc.connect(g);
+    g.connect(dst); osc.start(t); osc.stop(t + tail + 0.05);
+  }
+  function noiseBuf(c) {
+    if (!c._nb) { var len = Math.floor(c.sampleRate * 0.6), b = c.createBuffer(1, len, c.sampleRate), d = b.getChannelData(0); for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1; c._nb = b; }
+    return c._nb;
+  }
+  function noise(c, dst, t, dur, o) {
+    o = o || {};
+    var s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = noiseBuf(c); fl.type = o.ft || 'bandpass'; fl.frequency.value = o.ff || 3000; fl.Q.value = o.q || 1;
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(o.g || 0.1, t + 0.003); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.connect(fl); fl.connect(g); g.connect(dst); s.start(t); s.stop(t + dur + 0.05);
+  }
+  function kick(c, dst, t, g) { tone(c, dst, t, 0, 0.22, { f: 130, glide: 42, g: g || 0.3, a: 0.002 }); }
+  function snare(c, dst, t, g) { noise(c, dst, t, 0.12, { ft: 'bandpass', ff: 1900, q: 0.8, g: g || 0.12 }); tone(c, dst, t, 0, 0.08, { f: 190, g: (g || 0.12) * 0.5, type: 'triangle' }); }
+  function hat(c, dst, t, g) { noise(c, dst, t, 0.04, { ft: 'highpass', ff: 7500, q: 0.5, g: g || 0.05 }); }
+
+  /* ---- 効果音 ---- */
+  var SE = {
+    tap: function (c, d, t) { tone(c, d, t, 0, 0.05, { f: 1250, type: 'triangle', g: 0.07, a: 0.002 }); },
+    card: function (c, d, t) { noise(c, d, t, 0.07, { ft: 'bandpass', ff: 2600, q: 0.9, g: 0.16 }); tone(c, d, t, 0, 0.05, { f: 320, g: 0.06, type: 'triangle', a: 0.002 }); },
+    coin: function (c, d, t) { tone(c, d, t, 0, 0.18, { f: 1318, g: 0.1, type: 'square', lp: 5000, a: 0.002 }); tone(c, d, t + 0.07, 0, 0.35, { f: 1760, g: 0.1, type: 'square', lp: 5000, a: 0.002 }); },
+    bet: function (c, d, t) { for (var i = 0; i < 3; i++) noise(c, d, t + i * 0.045, 0.05, { ft: 'bandpass', ff: 3800 - i * 300, q: 2.5, g: 0.2 }); },
+    slash: function (c, d, t) { noise(c, d, t, 0.2, { ft: 'bandpass', ff: 4200, q: 0.7, g: 0.2 }); tone(c, d, t, 0, 0.16, { f: 1500, glide: 500, type: 'sawtooth', g: 0.07, lp: 4500, a: 0.002 }); tone(c, d, t + 0.1, 79, 0.3, { type: 'triangle', g: 0.09, lp: 4500 }); },
+    revo: function (c, d, t) { noise(c, d, t, 0.14, { ft: 'bandpass', ff: 1200, q: 0.8, g: 0.18 }); [60, 64, 67, 72, 76].forEach(function (m, i) { tone(c, d, t + 0.04 + i * 0.065, m, 0.34, { type: 'square', g: 0.07, lp: 4200 }); }); tone(c, d, t + 0.4, 79, 0.5, { type: 'triangle', g: 0.1, lp: 4500 }); },
+    win: function (c, d, t) { [72, 76, 79, 84].forEach(function (m, i) { tone(c, d, t + i * 0.08, m, 0.35, { type: 'triangle', g: 0.12, lp: 4500 }); }); },
+    lose: function (c, d, t) { tone(c, d, t, 64, 0.35, { type: 'sawtooth', g: 0.07, lp: 700 }); tone(c, d, t + 0.17, 60, 0.5, { type: 'sawtooth', g: 0.07, lp: 600 }); },
+    fanfare: function (c, d, t) {
+      [[72, 0], [76, 0.1], [79, 0.2]].forEach(function (a) { tone(c, d, t + a[1], a[0], 0.5, { type: 'triangle', g: 0.1, lp: 4500 }); });
+      [72, 76, 79, 84].forEach(function (m) { tone(c, d, t + 0.42, m, 0.9, { type: 'triangle', g: 0.08, lp: 4500, hold: 0.3 }); });
+    }
+  };
+
+  /* ---- BGM（曲の定義） ---- */
+  function swingT(tr, n, t, sd) { return n % 2 ? t + (tr.swing || 0) * sd : t; }
+  var TR = {
+    jazz: {
+      name: 'ゆるジャズ', desc: '夜のラウンジ', file: 'bgm/jazz.mp3', bpm: 96, swing: 0.34, wet: 0.18,
+      chords: [[2, 'm7', 2], [7, '7', 2], [0, 'maj7', 2], [9, '7', 2], [2, 'm7', 2], [7, '7', 2], [0, 'maj7', 4], [4, 'm7', 2], [9, '7', 2], [2, 'm7', 2], [7, '7', 2], [0, 'maj7', 2], [9, 'm7', 2], [2, 'm7', 2], [7, '7', 2]],
+      step: function (c, d, t, I) {
+        var spb = 60 / this.bpm, p = I.pc, last = I.rel === I.beats * 2 - 2;
+        if (I.rel % 2 === 0) {
+          var k = I.rel / 2, bm;
+          if (last) bm = fold(I.nextPc + (I.h(1) < 0.5 ? 11 : 1), 36);
+          else if (k === 0) bm = fold(p, 36); else if (k === 1) bm = fold(p + 7, 36); else bm = fold(p + IV[I.q][1], 36);
+          tone(c, d, t, bm, spb * 0.92, { type: 'triangle', g: 0.22, lp: 650, a: 0.01 });
+          noise(c, d, t, 0.09, { ft: 'highpass', ff: 8000, g: 0.03 });
+        } else if (I.n % 8 === 3 || I.n % 8 === 7) noise(c, d, t, 0.07, { ft: 'highpass', ff: 8500, g: 0.025 });
+        if ((I.rel % 2 === 1 && I.h(2) < 0.5) || (I.rel === 0 && I.h(3) < 0.6)) {
+          var iv = IV[I.q];
+          [1, 2, 3].forEach(function (j) { var m = fold(p + (iv[j] || 12), 57); tone(c, d, t, m, 0.55, { type: 'sine', g: 0.04 }); tone(c, d, t, m + 12, 0.25, { type: 'triangle', g: 0.008 }); });
+        }
+        if (I.h(4) < 0.34) {
+          var pool = [IV[I.q][1], IV[I.q][2], IV[I.q][3] || 12, 14, 16]; var m2 = fold(p + pool[Math.floor(I.h(5) * pool.length)], 70);
+          tone(c, d, t, m2, 0.4, { type: 'triangle', g: 0.07, lp: 3000, a: 0.01 });
+        }
+      }
+    },
+    casino: {
+      name: 'ラッキー・カジノ', desc: 'にぎやか', file: 'bgm/casino.mp3', bpm: 126, swing: 0, wet: 0.08,
+      chords: [[0, 'maj', 4], [9, 'm', 4], [5, 'maj', 4], [7, '7', 4], [0, 'maj', 4], [9, '7', 4], [2, 'm', 4], [7, '7', 4], [5, 'maj', 4], [0, 'maj', 4], [7, 'maj', 4], [0, 'maj', 4], [5, 'maj', 4], [7, '7', 4], [0, 'maj', 2], [7, '7', 2]],
+      step: function (c, d, t, I) {
+        var bs = I.n % 8, p = I.pc, iv = IV[I.q];
+        if (bs === 0 || bs === 4) { tone(c, d, t, fold(bs === 0 ? p : p + 7, 36), 0.26, { type: 'sawtooth', g: 0.15, lp: 520, a: 0.004 }); kick(c, d, t, 0.2); }
+        if (bs === 2 || bs === 6) { iv.forEach(function (x) { tone(c, d, t, fold(p + x, 60), 0.12, { type: 'square', g: 0.03, lp: 2400, a: 0.003 }); }); snare(c, d, t, 0.06); }
+        if (bs % 2 === 1) hat(c, d, t, 0.05);
+        if (I.h(1) < 0.62) {
+          var tones = iv.concat([12, 16]); var m = fold(p + tones[Math.floor(I.h(2) * tones.length)], 72);
+          tone(c, d, t, m, 0.22, { type: 'triangle', g: 0.085, lp: 4200, a: 0.004 }); tone(c, d, t, m + 12, 0.12, { type: 'sine', g: 0.02 });
+        }
+      }
+    },
+    piano: {
+      name: '静かなピアノ', desc: 'ゆっくり落ち着く', file: 'bgm/piano.mp3', bpm: 66, swing: 0, wet: 0.42,
+      chords: [[9, 'm7', 4], [5, 'maj7', 4], [0, 'maj', 4], [7, 'maj', 4], [9, 'm7', 4], [5, 'maj7', 4], [2, 'm7', 4], [4, '7', 4]],
+      step: function (c, d, t, I) {
+        var bs = I.n % 8, p = I.pc, iv = IV[I.q], seven = iv[3] !== undefined ? iv[3] : 12;
+        var V = [fold(p, 40), fold(p + 7, 52), fold(p + iv[1], 60), fold(p + seven, 64), fold(p + 7, 67)];
+        var pat = [0, 1, 2, 3, 4, 3, 2, 1], m = V[pat[bs]];
+        tone(c, d, t, m, 1.7, { type: 'sine', g: bs === 0 ? 0.12 : 0.085, a: 0.006 }); tone(c, d, t, m + 12, 0.7, { type: 'sine', g: 0.016 });
+        if (bs === 0) tone(c, d, t, p + 36, 3.6, { type: 'sine', g: 0.05, a: 0.4, hold: 1.2 });
+        if (bs % 2 === 0 && I.h(1) < 0.2) tone(c, d, t, V[4] + 12 + (I.h(2) < 0.5 ? 0 : 2), 1.4, { type: 'sine', g: 0.05 });
+      }
+    },
+    musicbox: {
+      name: 'オルゴール', desc: 'やさしい3拍子', file: 'bgm/musicbox.mp3', bpm: 108, swing: 0, wet: 0.35,
+      chords: [[0, 'maj', 3], [7, 'maj', 3], [9, 'm', 3], [4, 'm', 3], [5, 'maj', 3], [0, 'maj', 3], [5, 'maj', 3], [7, '7', 3]],
+      step: function (c, d, t, I) {
+        var p = I.pc, iv = IV[I.q], bar = I.rel, beat = bar % 2 === 0;
+        if (I.rel === 0) tone(c, d, t, fold(p, 43), 0.9, { type: 'sine', g: 0.07, a: 0.01 });
+        var prob = beat ? (I.rel === 0 ? 0.95 : 0.7) : 0.22;
+        if (I.h(1) < prob) {
+          var tones = iv.concat([12, 16]); var m = fold(p + tones[Math.floor(I.h(2) * tones.length)], 76);
+          tone(c, d, t, m, 1.0, { type: 'sine', g: 0.075, a: 0.002 }); tone(c, d, t, 0, 0.3, { f: mtof(m) * 4, type: 'sine', g: 0.012, a: 0.002 });
+        }
+      }
+    },
+    lofi: {
+      name: 'ローファイ', desc: 'のんびり作業用', file: 'bgm/lofi.mp3', bpm: 78, swing: 0.25, wet: 0.3,
+      chords: [[2, 'm7', 4], [7, '7', 4], [0, 'maj7', 4], [9, 'm7', 4], [5, 'maj7', 4], [4, 'm7', 4], [2, 'm7', 4], [7, '7', 4]],
+      step: function (c, d, t, I) {
+        var bs = I.n % 8, p = I.pc, iv = IV[I.q];
+        if (bs === 0 || bs === 3) kick(c, d, t, bs === 0 ? 0.26 : 0.16);
+        if (bs === 2 || bs === 6) snare(c, d, t, 0.07);
+        hat(c, d, t, bs % 2 ? 0.025 : 0.04);
+        if (bs === 0 || bs === 3 || bs === 6) tone(c, d, t, fold(bs === 6 ? p + 7 : p, 38), 0.5, { type: 'sine', g: 0.17, a: 0.006 });
+        if (bs === 0 || (bs === 5 && I.h(1) < 0.7)) {
+          iv.forEach(function (x, j) { if (j > 0) tone(c, d, t, fold(p + x, 55), bs === 0 ? 1.5 : 0.5, { type: 'triangle', g: 0.04, lp: 1700, a: 0.01 }); });
+        }
+        if (I.h(2) < 0.2 && bs !== 0) { var pool = [iv[1], iv[2], iv[3] || 12, 14]; tone(c, d, t, fold(p + pool[Math.floor(I.h(3) * pool.length)], 69), 0.6, { type: 'sine', g: 0.06, lp: 2500, a: 0.01 }); }
+      }
+    },
+    tension: {
+      name: '勝負どころ', desc: '賭けるゲーム向け', file: 'bgm/tension.mp3', bpm: 104, swing: 0, wet: 0.25,
+      chords: [[9, 'm', 4], [7, 'maj', 4], [5, 'maj', 4], [4, '7', 4]],
+      step: function (c, d, t, I) {
+        var bs = I.n % 8, p = I.pc, iv = IV[I.q];
+        if (bs === 0 || bs === 3 || bs === 6) tone(c, d, t, fold(p, 36), 0.4, { type: 'triangle', g: 0.18, lp: 600, a: 0.006 });
+        if (bs === 0) { kick(c, d, t, 0.2); iv.forEach(function (x) { tone(c, d, t, fold(p + x, 52), 1.8, { type: 'sine', g: 0.05, a: 0.2, hold: 0.8 }); }); }
+        if (bs === 4) snare(c, d, t, 0.05);
+        if (bs % 2 === 1) hat(c, d, t, 0.03);
+        if (I.h(1) < 0.15) tone(c, d, t, fold(p + iv[2 % iv.length] + 12, 70), 0.7, { type: 'sine', g: 0.05, a: 0.02 });
+      }
+    }
+  };
+  var ORDER = ['jazz', 'casino', 'piano', 'musicbox', 'lofi', 'tension'];
+  function prep(tr) {
+    if (tr.L8) return; var cum = [], s = 0; tr.chords.forEach(function (ch) { cum.push(s); s += ch[2] * 2; }); tr.cum = cum; tr.L8 = s;
+  }
+  function stepAt(tr, n, c, d, t) {
+    prep(tr);
+    var s = n % tr.L8, idx = 0; for (var i = 0; i < tr.chords.length; i++) if (tr.cum[i] <= s) idx = i;
+    var ch = tr.chords[idx], nx = tr.chords[(idx + 1) % tr.chords.length];
+    tr.step(c, d, t, { n: n, s: s, pc: ch[0], q: ch[1], beats: ch[2], rel: s - tr.cum[idx], nextPc: nx[0], h: function (k) { return hash(n * 131 + k * 17 + 7); } });
+  }
+  function offline(c, dst, id, seconds) {
+    var tr = TR[id], sd = 60 / tr.bpm / 2, n = 0, cnt = 0; prep(tr);
+    while (n * sd < seconds) { stepAt(tr, n, c, dst, swingT(tr, n, n * sd + 0.05, sd)); n++; cnt++; }
+    return cnt;
+  }
+
+  /* ---- エンジン ---- */
+  function ensure() {
+    if (!ctx) {
+      var C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
+      try { ctx = new C(); } catch (e) { return null; }
+      var comp = ctx.createDynamicsCompressor(); master = ctx.createGain(); master.gain.value = st.vol * 0.9;
+      master.connect(comp); comp.connect(ctx.destination);
+      seBus = ctx.createGain(); seBus.gain.value = 1.5; seBus.connect(master);
+      bgBus = ctx.createGain(); bgBus.gain.value = 0.0001; bgBus.connect(master);
+      mus = ctx.createGain(); mus.connect(bgBus);
+      var dl = ctx.createDelay(1), fb = ctx.createGain(), lp = ctx.createBiquadFilter(); dl.delayTime.value = 0.34; fb.gain.value = 0.38; lp.type = 'lowpass'; lp.frequency.value = 2400;
+      wetG = ctx.createGain(); wetG.gain.value = 0.2; mus.connect(wetG); wetG.connect(dl); dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(bgBus);
+    }
+    if (ctx.state === 'suspended') { try { ctx.resume(); } catch (e) {} }
+    return ctx;
+  }
+  function se(name) {
+    if (!st.se) return;
+    try {
+      var c = ensure(); if (!c || !SE[name]) return;
+      var now = c.currentTime; if (lastSe[name] && now - lastSe[name] < 0.05) return; lastSe[name] = now;
+      SE[name](c, seBus, now + 0.005);
+    } catch (e) {}
+  }
+  function tick() {
+    if (!playing || !ctx) return;
+    var tr = TR[st.track], sd = 60 / tr.bpm / 2, look = ctx.currentTime + 0.4;
+    if (sch.next < ctx.currentTime - 0.3) sch.next = ctx.currentTime + 0.05;
+    while (sch.next < look) { try { stepAt(tr, sch.n, ctx, mus, swingT(tr, sch.n, sch.next, sd)); } catch (e) {} sch.n++; sch.next += sd; }
+  }
+  var FM = { els: [], gains: [], cur: 0, xfing: false, timer: null, tr: null, xf: 4, curveOut: null, curveIn: null, direct: false };
+  /* file:// で開いたとき（ダウンロードして実行）は、音声要素をWebAudioにつなぐと無音になるため、要素の音量で直接再生する */
+  function dvol() { return Math.min(1, Math.max(0, st.vol * 0.9 * ((FM.tr && FM.tr.vol) || 1))); }
+  function dramp(el, from, to, ms, curve) {
+    if (el._r) clearInterval(el._r); var t0 = Date.now();
+    el._r = setInterval(function () {
+      var x = Math.min(1, (Date.now() - t0) / ms), v = curve === 'out' ? from * Math.cos(x * Math.PI / 2) : curve === 'in' ? to * Math.sin(x * Math.PI / 2) : from + (to - from) * x;
+      try { el.volume = Math.min(1, Math.max(0, v)); } catch (e) {}
+      if (x >= 1) { clearInterval(el._r); el._r = null; }
+    }, 50);
+  }
+  (function () { FM.curveOut = new Float32Array(48); FM.curveIn = new Float32Array(48); for (var i = 0; i < 48; i++) { var x = i / 47; FM.curveOut[i] = Math.cos(x * Math.PI / 2); FM.curveIn[i] = Math.sin(x * Math.PI / 2); } })();
+  function scaled(curve, v) { var o = new Float32Array(curve.length); for (var i = 0; i < curve.length; i++) o[i] = Math.max(0.0001, curve[i] * v); return o; }
+  function fileStop() {
+    if (FM.timer) { clearInterval(FM.timer); FM.timer = null; }
+    FM.els.forEach(function (el) { try { if (el._r) { clearInterval(el._r); el._r = null; } el.pause(); el.removeAttribute('src'); el.load(); } catch (e) {} });
+    FM.gains.forEach(function (g) { try { g.disconnect(); } catch (e) {} });
+    FM.els = []; FM.gains = []; FM.xfing = false; FM.cur = 0;
+  }
+  function fileTick() {
+    var el = FM.els[FM.cur]; if (!el || !isFinite(el.duration) || el.duration <= 0 || FM.xfing) return;
+    if (el.currentTime >= el.duration - FM.xf) {
+      var nx = 1 - FM.cur, ne = FM.els[nx], now = ctx.currentTime, vol = FM.tr.vol || 1;
+      FM.xfing = true; try { ne.currentTime = 0; if (FM.direct) ne.volume = 0; ne.play(); } catch (e) {}
+      if (FM.direct) { dramp(el, dvol(), 0, FM.xf * 1000, 'out'); dramp(ne, 0, dvol(), FM.xf * 1000, 'in'); }
+      else {
+      FM.gains[FM.cur].gain.cancelScheduledValues(now); FM.gains[FM.cur].gain.setValueCurveAtTime(scaled(FM.curveOut, vol), now, FM.xf);
+      FM.gains[nx].gain.cancelScheduledValues(now); FM.gains[nx].gain.setValueCurveAtTime(scaled(FM.curveIn, vol), now, FM.xf);
+      }
+      var oldEl = el, oldIdx = FM.cur;
+      setTimeout(function () { if (FM.els[oldIdx] === oldEl) { try { oldEl.pause(); } catch (e) {} FM.cur = nx; FM.xfing = false; } }, FM.xf * 1000 + 150);
+    }
+  }
+  function fileStart(tr) {
+    fileStop(); FM.tr = tr; var failed = false; FM.direct = (location.protocol === 'file:');
+    function fallback() { if (failed) return; failed = true; fileStop(); FM.tr = null; if (playing) { var sd = tr; synthStart(tr); } }
+    FM.els = [new Audio(), new Audio()];
+    FM.els.forEach(function (el, i) {
+      el.preload = 'auto'; el.loop = false; el.addEventListener('error', fallback); el.src = tr.file;
+      if (FM.direct) { el.volume = 0; return; }
+      var g = ctx.createGain(); g.gain.value = 0.0001; try { ctx.createMediaElementSource(el).connect(g); } catch (e) { fallback(); return; } g.connect(bgBus); FM.gains.push(g);
+    });
+    if (failed) return;
+    var now = ctx.currentTime;
+    if (FM.direct) dramp(FM.els[0], 0, dvol(), 1500);
+    else { FM.gains[0].gain.setValueAtTime(0.0001, now); FM.gains[0].gain.linearRampToValueAtTime(tr.vol || 1, now + 1.5); }
+    var pr = FM.els[0].play(); if (pr && pr.catch) pr.catch(function () { fallback(); });
+    FM.els[1].load(); FM.timer = setInterval(fileTick, 120);
+  }
+  function synthStart(tr) { wetG.gain.setTargetAtTime(tr.wet, ctx.currentTime, 0.1); sch.n = 0; sch.next = ctx.currentTime + 0.12; tick(); timer = setInterval(tick, 90); }
+  function bgmStart() {
+    var c = ensure(); if (!c) return; bgmStop(true);
+    var tr = TR[st.track] || TR.jazz; wetG.gain.setTargetAtTime(tr.wet || 0, c.currentTime, 0.1);
+    bgBus.gain.cancelScheduledValues(c.currentTime); bgBus.gain.setValueAtTime(Math.max(0.0001, bgBus.gain.value), c.currentTime); bgBus.gain.linearRampToValueAtTime(0.9, c.currentTime + 1.2);
+    playing = true; if (tr.file) fileStart(tr); else synthStart(tr);
+  }
+  function bgmStop(quick) {
+    playing = false; if (timer) { clearInterval(timer); timer = null; } fileStop();
+    if (ctx && bgBus) { var now = ctx.currentTime; bgBus.gain.cancelScheduledValues(now); bgBus.gain.setValueAtTime(Math.max(0.0001, bgBus.gain.value), now); bgBus.gain.linearRampToValueAtTime(0.0001, now + (quick ? 0.05 : 0.5)); }
+  }
+  function unlock() { try { ensure(); if (st.bgm && !playing && !document.hidden) bgmStart(); } catch (e) {} }
+  document.addEventListener('pointerdown', unlock, true);
+  document.addEventListener('visibilitychange', function () {
+    if (!ctx) return;
+    if (document.hidden) { try { ctx.suspend(); } catch (e) {} FM.els.forEach(function (el) { try { el.pause(); } catch (e) {} }); }
+    else { try { ctx.resume(); } catch (e) {} if (st.bgm && !playing) bgmStart(); else if (playing && FM.els.length) { var el = FM.els[FM.cur]; try { el.play(); } catch (e) {} if (FM.xfing) { try { FM.els[1 - FM.cur].play(); } catch (e) {} } } }
+  });
+
+  /* ---- 画面（ボタンとパネル） ---- */
+  var panel = document.createElement('div'); panel.id = 'audpanel'; panel.hidden = true; document.body.appendChild(panel);
+  function panelHTML() {
+    var rows = ORDER.map(function (id) { var tr = TR[id]; return '<button class="atr" data-atr="' + id + '" aria-pressed="' + (st.bgm && st.track === id) + '"><b>' + tr.name + '</b><span>' + tr.desc + '</span></button>'; }).join('');
+    return '<div class="ahead"><b>音の設定</b><button class="aclose" id="aclose" aria-label="閉じる">×</button></div>' +
+      '<div class="arow"><span>効果音</span><button class="atg" id="ase" aria-pressed="' + st.se + '">' + (st.se ? 'オン' : 'オフ') + '</button></div>' +
+      '<div class="arow"><span>BGM</span><button class="atg" id="abgm" aria-pressed="' + st.bgm + '">' + (st.bgm ? 'オン' : 'オフ') + '</button></div>' +
+      '<div class="alabel">曲をえらぶ</div><div class="alist">' + rows + '</div>' +
+      '<label class="arow"><span>音量</span><input type="range" id="avol" min="0" max="100" value="' + Math.round(st.vol * 100) + '" aria-label="音量"></label>';
+  }
+  function paintPanel() { panel.innerHTML = panelHTML(); panel.hidden = !panelOpen; var b = document.getElementById('audbtn'); if (b) b.dataset.off = (!st.se && !st.bgm) ? '1' : '0'; }
+  panel.addEventListener('click', function (e) {
+    var t = e.target.closest('button'); if (!t) return;
+    if (t.id === 'aclose') { panelOpen = false; }
+    else if (t.id === 'ase') { st.se = !st.se; save(); if (st.se) se('coin'); }
+    else if (t.id === 'abgm') { st.bgm = !st.bgm; save(); if (st.bgm) bgmStart(); else bgmStop(); }
+    else if (t.dataset.atr) { st.track = t.dataset.atr; st.bgm = true; save(); bgmStart(); }
+    paintPanel();
+  });
+  panel.addEventListener('input', function (e) { if (e.target.id === 'avol') { st.vol = e.target.value / 100; save(); ensure(); if (master) master.gain.setTargetAtTime(st.vol * 0.9, ctx.currentTime, 0.03); if (FM.direct) FM.els.forEach(function (el) { if (!el._r && !el.paused) { try { el.volume = dvol(); } catch (e) {} } }); } });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && panelOpen) { panelOpen = false; paintPanel(); } });
+  function mount() {
+    var old = document.getElementById('audbtn'); if (old) old.remove();
+    var h = document.querySelector('#app header'); if (!h) return;
+    var b = document.createElement('button'); b.id = 'audbtn'; b.className = 'audbtn'; b.setAttribute('aria-label', '音の設定'); b.textContent = '♪'; b.dataset.off = (!st.se && !st.bgm) ? '1' : '0';
+    var cs = window.getComputedStyle(h);
+    if (cs.display === 'flex') {
+      var lastEl = h.lastElementChild;
+      if (lastEl && lastEl.tagName === 'BUTTON') { var w = document.createElement('div'); w.className = 'audwrap'; h.insertBefore(w, lastEl); w.appendChild(b); w.appendChild(lastEl); } else h.appendChild(b);
+    } else { h.style.position = 'relative'; b.style.position = 'absolute'; b.style.right = '0'; b.style.top = '2px'; h.appendChild(b); }
+    b.addEventListener('click', function () { ensure(); panelOpen = !panelOpen; paintPanel(); if (panelOpen) AUD.hintDone(); });
+  }
+  paintPanel();
+  return { hintShow: function () { return !st.bgm && !loadB('tefuda7-audiohint').done; }, hintDone: function () { saveB('tefuda7-audiohint', { done: true }); }, _FM: FM, _SE: SE, se: se, mount: mount, st: st, _offline: offline, _tracks: TR, _order: ORDER, _ctx: function () { return ctx; }, _playing: function () { return playing; }, _steps: function () { return sch.n; } };
+})();
+function sfxNow(n) { try { AUD.se(n); } catch (e) {} }
+function sfx(n) { if (UI.sfxHold) { (UI.sfxQ = UI.sfxQ || []).push(n); return; } sfxNow(n); }
+function sfxRelease(play) { UI.sfxHold = false; var q = UI.sfxQ || []; UI.sfxQ = []; if (play) q.forEach(sfxNow); }
+(function () { var __r = render; render = function () { __r.apply(this, arguments); try { var ae = document.activeElement; AUD.mount(); if (ae && ae !== document.body && ae.isConnected && document.activeElement !== ae) ae.focus(); } catch (e) {} }; })();
+
+render();
+</script>
+</body>
+</html>
